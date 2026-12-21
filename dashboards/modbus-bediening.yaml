@@ -1,0 +1,5 @@
+# Gegenereerd met npm run build.
+strategy:
+  type: custom:adlar-heatpump
+  driver: modbus
+  view: controls
