@@ -101,7 +101,15 @@
       "dhw_curve": "select.adlar_heatpump_adlar_enum_capacity_set_modbus",
       "backwater": "sensor.adlar_heatpump_adlar_state_backwater_modbus",
       "firmware": "sensor.adlar_heatpump_adlar_firmware_mcu",
-      "protocol": "sensor.adlar_heatpump_adlar_protocol_version"
+      "protocol": "sensor.adlar_heatpump_adlar_protocol_version",
+      "alarm": "binary_sensor.adlar_heatpump_alarm_generic",
+      "fault_1": "binary_sensor.adlar_heatpump_adlar_fault_1",
+      "fault_2": "binary_sensor.adlar_heatpump_adlar_fault_2",
+      "fault_3": "binary_sensor.adlar_heatpump_adlar_fault_3",
+      "current_b": "sensor.adlar_heatpump_measure_current_b_phase",
+      "current_c": "sensor.adlar_heatpump_measure_current_c_phase",
+      "zone1_mix": "sensor.adlar_heatpump_measure_temperature_zone1_mix",
+      "zone2": "sensor.adlar_heatpump_measure_temperature_zone2"
     },
     "modes": {"0": "Koelen", "1": "Verwarmen", "2": "Warm water", "3": "Vloerverwarming", "4": "Koelen + warm water", "5": "Verwarmen + warm water", "7": "Vloerverwarming + warm water"},
     "cooling": ["0", "4"],
@@ -145,7 +153,11 @@
       "water_mode": "number.adlar_heatpump_adlar_enum_water_mode",
       "backwater": "binary_sensor.adlar_heatpump_adlar_state_backwater",
       "firmware": "sensor.adlar_heatpump_adlar_firmware_mcu",
-      "zombies": "sensor.adlar_heatpump_adlar_zombie_detections_daily"
+      "zombies": "sensor.adlar_heatpump_adlar_zombie_detections_daily",
+      "current_b": "sensor.adlar_heatpump_measure_current_b_cur",
+      "current_c": "sensor.adlar_heatpump_measure_current_c_cur",
+      "voltage_b": "sensor.adlar_heatpump_measure_voltage_bv",
+      "voltage_c": "sensor.adlar_heatpump_measure_voltage_cv"
     },
     "modes": {"cold": "Koelen", "heating": "Verwarmen", "floor_heating": "Vloerverwarming", "hot_water": "Warm water", "cold_and_hotwater": "Koelen + warm water", "heating_and_hot_water": "Verwarmen + warm water", "floor_heatign_and_hot_water": "Vloerverwarming + warm water"},
     "cooling": ["cold", "cold_and_hotwater"],
@@ -189,7 +201,12 @@
       "low_pressure": "sensor.adlar_heatpump_adlar_low_pressure",
       "dhw_active": "binary_sensor.adlar_heatpump_adlar_dhw_active",
       "backup_heater": "switch.adlar_heatpump_adlar_backup_heater_forced",
-      "disinfection": "binary_sensor.adlar_heatpump_adlar_disinfection_enabled"
+      "disinfection": "binary_sensor.adlar_heatpump_adlar_disinfection_enabled",
+      "alarm": "binary_sensor.adlar_heatpump_alarm_generic",
+      "current_b": "sensor.adlar_heatpump_measure_current_b_phase",
+      "current_c": "sensor.adlar_heatpump_measure_current_c_phase",
+      "zone2": "sensor.adlar_heatpump_measure_temperature_zone2",
+      "evi": "sensor.adlar_heatpump_adlar_evi_step"
     },
     "modes": {"0": "Uit", "1": "Koelen", "2": "Verwarmen", "4": "Auto"},
     "workModes": {"0": "Stille modus uit", "1": "Stil niveau 1", "2": "Stil niveau 2"},

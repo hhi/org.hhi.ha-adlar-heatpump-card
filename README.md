@@ -107,7 +107,7 @@ type: custom:adlar-heatpump-schema-card
 driver: modbus
 ```
 
-De opties `driver`, `title` en `entities` werken hetzelfde als bij de kaart. Het schema volgt het lichte of donkere thema van Home Assistant en komt het best tot zijn recht op de volle breedte; op een telefoon schuif je het tekenvlak opzij.
+De opties `driver`, `title` en `entities` werken hetzelfde als bij de kaart. Het schema volgt het lichte of donkere thema van Home Assistant en past zich aan de breedte en hoogte van het venster aan; op een telefoon schuif je het tekenvlak opzij.
 
 - De warmte-afgifte is berekend uit debiet en het verschil tussen aanvoer en retour. *Uit de buitenlucht* is de warmte-afgifte min het elektrische vermogen, en staat er alleen tijdens verwarmen.
 - De koudemiddelkring is getekend in verwarmingsstand. Bij koelen en ontdooien loopt hij andersom; het schema meldt dat dan.
@@ -126,7 +126,7 @@ Ook het schema schrijft niets naar de pomp: een klik op een waarde opent het det
 
 Voor beheer via YAML is [`dashboards/adlar-heatpump.yaml`](dashboards/adlar-heatpump.yaml) de vaste configuratie voor alle beschikbare warmtepompen. De bestanden in de tabel koppelen ook automatisch, maar tonen alleen één driver en één tabblad. Met `view` kies je zelf een tabblad: `overview`, `schema`, `controls`, `smart`, `energy` of `diagnostics`.
 
-Aurora I/II geeft de ventilator door als frequentie in Hz, via Modbus en via Tuya. De kaarten rekenen die om naar toerental (Hz × 15), zodat alle drivers RPM tonen. Klik je de waarde aan, dan toont Home Assistant de oorspronkelijke entiteit in Hz.
+Aurora I/II geeft de ventilator door als frequentie in Hz, via Modbus en via Tuya. De kaarten tonen die waarde; in het processchema staat het toerental (Hz × 15) erachter. Aurora III geeft de ventilator door als toerental in RPM.
 
 ## Ontwikkeling
 
