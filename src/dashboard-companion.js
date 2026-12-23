@@ -107,7 +107,7 @@ const ADLAR_VIEWS = [
   {
     view: "controls", title: "Bediening", path: "bediening", icon: "mdi:tune",
     cards: (e) => [
-      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater"]),
+      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater", "curve_formula"]),
       adlarEntityCard("entities", "Tapwater", e, ["dhw", "setpoint_dhw", "dhw_curve", "water_mode"]),
     ],
   },
@@ -141,11 +141,11 @@ const ADLAR_VIEWS = [
     view: "diagnostics", title: "Diagnose", path: "diagnose", icon: "mdi:stethoscope",
     cards: (e) => [
       adlarEntityCard("entities", "Verbinding", e, ["online", "connection", "connection_diagnostics", "disconnects", "zombies"]),
-      adlarEntityCard("entities", "Storingen", e, ["fault", "fault_text", "fault_shutdown"]),
+      adlarEntityCard("entities", "Storingen", e, ["fault", "fault_text", "fault_shutdown", "alarm", "fault_1", "fault_2", "fault_3"]),
       adlarEntityCard("entities", "Bedrijfsstatus", e, ["running", "compressor", "defrost", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"]),
       adlarEntityCard("entities", "Koelcircuit", e, ["comp_hz", "comp_target", "fan_hz", "exhaust", "suction", "coil", "inner_coil", "hp_sat", "lp_sat", "high_pressure", "low_pressure", "econ_in", "econ_out", "eev", "evi", "plate_hx", "ipm"]),
-      adlarEntityCard("entities", "Waterkring", e, ["supply", "return", "flow", "pump_pwm", "total_outlet", "buffer_temp", "dhw_temp", "dhw_return"]),
-      adlarEntityCard("entities", "Elektrisch", e, ["power", "voltage", "current", "comp_amps"]),
+      adlarEntityCard("entities", "Waterkring", e, ["supply", "return", "flow", "pump_pwm", "total_outlet", "buffer_temp", "dhw_temp", "dhw_return", "zone1_mix", "zone2"]),
+      adlarEntityCard("entities", "Elektrisch", e, ["power", "voltage", "voltage_b", "voltage_c", "current", "current_b", "current_c", "comp_amps"]),
       adlarEntityCard("entities", "Versies", e, ["firmware", "protocol"]),
     ],
   },

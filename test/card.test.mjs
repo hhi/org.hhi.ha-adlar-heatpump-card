@@ -103,12 +103,12 @@ test('Tuya toont de koudemiddelkring met alleen de driverconfiguratie', () => {
   assert.equal(card._$('v-eev').textContent, '206 steps');
 });
 
-test('ventilator staat overal in RPM en het expansieventiel in steps', () => {
+test('ventilator staat in de gemeten eenheid en het expansieventiel in steps', () => {
   const cases = [
-    ['tuya', 'Hz', '20', '300 RPM'], ['tuya', 'Hz', '0', '0 RPM'], ['tuya', 'Hz', 'unknown', '–'],
-    ['modbus', 'RPM', '600', '600 RPM'], ['aurora3', 'RPM', '620', '620 RPM'], ['modbus', '%', '40', '40 %'],
+    ['tuya', 'Hz', '20', '20 Hz', '20 Hz (300 RPM)'], ['modbus', 'Hz', '34', '34 Hz', '34 Hz (510 RPM)'],
+    ['tuya', 'Hz', '0', '0 Hz'], ['tuya', 'Hz', 'unknown', '–'], ['aurora3', 'RPM', '620', '620 RPM'], ['modbus', '%', '40', '40 %'],
   ];
-  for (const [driver, unit, state, expected] of cases) {
+  for (const [driver, unit, state, expected, inSchema = expected] of cases) {
     for (const type of ['adlar-heatpump-card', 'adlar-heatpump-schema-card']) {
       const card = new (registered.get(type))();
       card.setConfig({ driver });
@@ -117,7 +117,7 @@ test('ventilator staat overal in RPM en het expansieventiel in steps', () => {
       hass.states[card._e.eev].attributes.unit_of_measurement = driver === 'tuya' ? 'Pulse-steps' : 'steps';
       card.hass = hass;
       const schema = type.includes('schema');
-      if (schema || state !== 'unknown') assert.equal(card._$(schema ? 's-fan' : 'v-fan').textContent, expected, `${type} ${driver}`);
+      if (schema || state !== 'unknown') assert.equal(card._$(schema ? 's-fan' : 'v-fan').textContent, schema ? inSchema : expected, `${type} ${driver}`);
       assert.equal(card._$(schema ? 's-eev' : 'v-eev').textContent, '250 steps');
     }
   }
@@ -532,6 +532,22 @@ test('een externe debietmeter gaat voor, behalve bij een eigen debietsensor', ()
     card.setConfig({ driver: 'modbus', entities });
     card.hass = snapshot(card, { flow: 10, external_flow: 20 });
     assert.equal(card._$('s-flow').textContent, expected);
+  }
+});
+
+test('elke sensor uit het profiel van een driver staat op het dashboard', async () => {
+  // Deze rollen gebruikt alleen een eigen kaart, of ze vervangen een andere bron.
+  const elsewhere = /_fallback$|^(external_flow|building_model)$/;
+  for (const [driver, profile] of Object.entries(profiles)) {
+    const { views } = await Dashboard.generate({}, fakeHass(fullRegistry(driver)));
+    const cards = views.flatMap((view) => view.cards);
+    const shown = new Set(cards.flatMap(rowIds));
+    const texts = cards.map((card) => card.content ?? '').join(' ');
+    const missing = Object.entries({ ...shared, ...profile.entities }).filter(([role, entity]) => {
+      const id = entity.replace('adlar_heatpump_', `adlar_heatpump_${driver}_`);
+      return !elsewhere.test(role) && !shown.has(id) && !texts.includes(`'${id}'`);
+    }).map(([role]) => role);
+    assert.deepEqual(missing, [], driver);
   }
 });
 

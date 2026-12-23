@@ -47,10 +47,13 @@ class AdlarBaseCard extends HTMLElement {
     if (!s) return fb;
     return (this._hass.formatEntityName ? this._hass.formatEntityName(s, { type: "entity" }) : s.attributes.friendly_name) || fb;
   }
-  // Aurora I/II (Modbus en Tuya) geeft de ventilator als motorfrequentie in Hz. Omrekening uit de beschrijving van parameter P66: RPM = Hz × 15.
-  _fanSpeed() {
-    const v = this._num("fan_hz"), unit = this._unit("fan_hz", "RPM"), hz = /^hz$/i.test(unit);
-    return Number.isFinite(v) ? `${this._fmt(hz ? v * 15 : v, 0)} ${hz ? "RPM" : unit}` : "–";
+  // Aurora I/II (Modbus en Tuya) meldt de ventilator als frequentie in Hz, Aurora III als toerental in RPM.
+  // De kaart toont de gemeten eenheid. Toerental uit de beschrijving van parameter P66: RPM = Hz × 15.
+  _fanSpeed(withRpm = false) {
+    const v = this._num("fan_hz"), unit = this._unit("fan_hz", "RPM");
+    if (!Number.isFinite(v)) return "–";
+    const rpm = withRpm && v > 0 && /^hz$/i.test(unit) ? ` (${this._fmt(v * 15, 0)} RPM)` : "";
+    return `${this._fmt(v, 0)} ${unit}${rpm}`;
   }
   // Tuya noemt de eenheid "Pulse-steps", de andere drivers "steps". Het is dezelfde waarde.
   _steps(k) {

@@ -12,10 +12,11 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
   }
 
   // ── Bouwstenen ──────────────────────────────────────────────────────────────
-  _tile(role, color, label, id, extra) {
-    return `<div class="tile click" data-k="${role}" style="--c:var(--${color})"><div class="k">${label}</div><div class="big" id="${id}">–</div>${extra}</div>`;
+  // eerste regel: naam met toelichting; tweede regel: de waarde
+  _tile(role, color, label, id, sub, extra = "") {
+    return `<div class="tile click" data-k="${role}" style="--c:var(--${color})"><div class="line"><span class="k">${label}</span>${sub}</div><div class="line"><span class="big" id="${id}">–</span>${extra}</div></div>`;
   }
-  _sub(role, id) { return `<div class="sub" data-k="${role}" id="${id}"></div>`; }
+  _sub(role, id) { return `<span class="sub" data-k="${role}" id="${id}"></span>`; }
   _box(x, y, w, h, color, rx = 10) {
     return `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="stroke:var(--${color})"/>`;
   }
@@ -56,28 +57,32 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     --power:#eab308;--ok:#22c55e;--air:#0ea5e9;--room:#a855f7;--line:var(--divider-color,#cbd5e1);
     --fg:var(--primary-text-color,#1e293b);--muted:var(--secondary-text-color,#64748b);
     --surface:var(--card-background-color,#fff);--soft:var(--secondary-background-color,#f1f5f9)}
-  ha-card{padding:14px;overflow:hidden;color:var(--fg)}
+  ha-card{padding:12px;overflow:hidden;color:var(--fg)}
   .click{cursor:pointer}
-  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .title{font-size:1.2rem;font-weight:600}
   .pills{display:flex;flex-wrap:wrap;gap:6px}
   .pill{font-size:.82rem;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
   .pill.heat{background:rgba(249,115,22,.2)}
   .pill.cool,.pill.defrost{background:rgba(59,130,246,.2)}
   .pill.fault{background:rgba(239,68,68,.25)}
-  .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-bottom:12px}
+  .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:8px;margin-bottom:8px}
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,30%),1fr));gap:8px}
-  .tile{background:var(--soft);border-left:4px solid var(--c);border-radius:10px;padding:8px 10px;min-width:0}
-  .tile .k{font-size:.75rem;color:var(--muted)}
-  .tile .big{font-size:1.35rem;font-weight:700;margin:2px 0;overflow-wrap:anywhere}
-  .tile .sub{font-size:.75rem;color:var(--muted)}
-  .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+  .tile{position:relative;display:flex;flex-direction:column;justify-content:center;background:var(--soft);border-left:4px solid var(--c);border-radius:10px;padding:6px 10px 8px;min-width:0;overflow:hidden}
+  .line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
+  .tile .k,.tile .sub{font-size:.75rem;color:var(--muted)}
+  .tile .big{font-size:1.25rem;font-weight:700;overflow-wrap:anywhere}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--line)}
   .bar div{height:100%;width:0;background:var(--c);transition:width .6s}
-  .balance{background:var(--soft);border-radius:10px;padding:8px 10px}
-  .balance .k{font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+  .balance{background:var(--soft);border-radius:10px;padding:6px 10px}
+  .balance .k{font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-bottom:4px}
   svg{display:block;width:100%;height:auto;font-family:var(--ha-font-family-body,var(--paper-font-body1_-_font-family,sans-serif))}
-  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .scroll svg{min-width:900px}
+  .balance svg{max-height:100px}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;container-type:inline-size}
+  /* Past in het venster: 345px is de kop van Home Assistant, de knoppenrij en alles in de kaart rond het schema */
+  .scroll svg{max-height:max(420px,calc(100vh - 345px));max-height:max(420px,calc(100dvh - 345px))}
+  /* Op een telefoon zou de tekst onleesbaar worden; daar schuif je het schema opzij */
+  @container (max-width:699px){.scroll svg{min-width:900px}}
   text{fill:var(--fg)}
   .zone{fill:var(--soft);stroke:var(--line);stroke-width:1.2}
   .zonelbl{font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
@@ -86,6 +91,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
   .lbl{font-size:11px;fill:var(--muted)}
   .val{font-size:14px;font-weight:700}
   .huge{font-size:24px;font-weight:700}
+  .large{font-size:20px;font-weight:700}
   .row{font-size:12.5px;fill:var(--muted)}
   .row.strong{font-weight:700;fill:var(--fg)}
   .click:hover .val,.val.click:hover,.huge.click:hover,.click:hover .strong{text-decoration:underline}
@@ -97,7 +103,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
   .fan-on .fan{animation:spin 3s linear infinite}
   .pumpwheel{transform-origin:898px 595px;transform-box:view-box}
   .water-on .pumpwheel{animation:spin 2s linear infinite}
-  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:.75rem;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:.75rem;color:var(--muted)}
   .legend span::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:middle}
   .flowband{opacity:.65;transition:d .6s}
   .idle .flowband{opacity:.18}
@@ -111,23 +117,22 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
   </div>
   <div class="top">
     <div class="tiles">
-      ${this._tile("cop", "ok", "COP nu", "k-cop", this._sub("cop_24h", "k-cop24") + this._sub("scop", "k-scop"))}
-      ${this._tile("comp_hz", "air", "Compressor", "k-comp", `${has("comp_target") ? this._sub("comp_target", "k-compt") : this._sub("current", "k-compt")}<div class="bar"><div id="k-compbar"></div></div>`)}
-      ${this._tile("flow", "twophase", "Debiet", "k-flow", `${this._sub("supply", "k-dt")}<div class="bar"><div id="k-flowbar"></div></div>`)}
+      ${this._tile("cop", "ok", "COP nu", "k-cop", this._sub("cop_24h", "k-cop24"), this._sub("scop", "k-scop"))}
+      ${this._tile("comp_hz", "air", "Compressor", "k-comp", has("comp_target") ? this._sub("comp_target", "k-compt") : this._sub("current", "k-compt"), '<div class="bar"><div id="k-compbar"></div></div>')}
+      ${this._tile("flow", "twophase", "Debiet", "k-flow", this._sub("supply", "k-dt"), '<div class="bar"><div id="k-flowbar"></div></div>')}
       ${this._tile("supply", "supply", "Aanvoer / retour", "k-water", this._sub("setpoint", "k-set"))}
       ${this._tile("ambient", "suction", "Buiten", "k-amb", this._sub("fan_hz", "k-fan"))}
       ${this._tile("thermostat", "room", "Binnen", "k-room", this._sub("indoor_target", "k-roomt"))}
     </div>
-    <div class="balance"><div class="k"><span>Energiebalans</span><span id="b-price"></span></div>
-      <svg id="balance" viewBox="0 0 640 176" role="img" aria-label="Energiebalans">
+    <div class="balance"><div class="k"><span>Energiebalans</span><span id="b-note"></span><span id="b-price"></span><span class="click" data-k="cost_hour" id="b-cost"></span></div>
+      <svg id="balance" viewBox="0 0 640 104" role="img" aria-label="Energiebalans">
         <path class="flowband" id="b-env" style="fill:var(--air)"/><path class="flowband" id="b-el" style="fill:var(--power)"/>
         <path class="flowband" id="b-out" style="fill:var(--supply)"/>
-        <g class="click" data-k="ambient">${this._box(4, 12, 170, 62, "air", 8)}${this._title(16, 32, "Uit de buitenlucht", "start")}<text class="huge" id="b-envv" x="16" y="60">–</text></g>
-        <g class="click" data-k="power">${this._box(4, 102, 170, 62, "power", 8)}${this._title(16, 122, "Elektrisch", "start")}<text class="huge" id="b-elv" x="16" y="150">–</text></g>
-        <g class="click" data-k="cop">${this._box(288, 50, 64, 76, "ok", 8)}${this._title(320, 76, "COP")}<text class="val" id="b-cop" x="320" y="102" text-anchor="middle" style="font-size:18px">–</text></g>
-        <g class="click" data-k="flow">${this._box(466, 50, 170, 76, "supply", 8)}<text class="ttl" id="b-outl" x="478" y="70">Warmte-afgifte</text><text class="huge" id="b-outv" x="478" y="98">–</text><text class="lbl" id="b-outs" x="478" y="116"></text></g>
+        <g class="click" data-k="ambient">${this._box(4, 4, 220, 44, "air", 8)}${this._title(16, 31, "Uit de buitenlucht", "start")}<text class="large" id="b-envv" x="212" y="33" text-anchor="end">–</text></g>
+        <g class="click" data-k="power">${this._box(4, 56, 220, 44, "power", 8)}${this._title(16, 83, "Elektrisch", "start")}<text class="large" id="b-elv" x="212" y="85" text-anchor="end">–</text></g>
+        <g class="click" data-k="cop">${this._box(308, 20, 64, 64, "ok", 8)}${this._title(340, 44, "COP")}<text class="val" id="b-cop" x="340" y="68" text-anchor="middle" style="font-size:18px">–</text></g>
+        <g class="click" data-k="flow">${this._box(456, 12, 180, 80, "supply", 8)}<text class="ttl" id="b-outl" x="468" y="33">Warmte-afgifte</text><text class="large" id="b-outv" x="468" y="58">–</text><text class="lbl" id="b-outs" x="468" y="80"></text></g>
       </svg>
-      <div class="k"><span id="b-note"></span><span class="click" data-k="cost_hour" id="b-cost"></span></div>
     </div>
   </div>
   <div class="scroll"><svg id="svg" viewBox="40 414 1400 608" role="img" aria-label="Processchema van de warmtepomp">
@@ -301,7 +306,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     set("s-compt", labelled("doel", this._quantity("comp_target", 0, "Hz")));
     set("s-ipm", labelled("elektronica", T("ipm")));
     set("s-amp", labelled("stroom", this._quantity(this._profile.entities.comp_amps ? "comp_amps" : "current", 1, "A")));
-    set("s-fan", this._fanSpeed()); set("s-amb", T("ambient")); set("s-coil", T("coil"));
+    set("s-fan", this._fanSpeed(true)); set("s-amb", T("ambient")); set("s-coil", T("coil"));
     set("s-def", this._text("defrost", null) === null ? "–" : defrost ? "Actief" : "Nee");
     set("s-ein", T("econ_in")); set("s-eout", T("econ_out")); set("s-hps", T("hp_sat")); set("s-lps", T("lp_sat"));
     set("s-evi", this._steps("evi")); set("s-eev", this._steps("eev"));
@@ -347,15 +352,15 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     const heating = comp && !cooling && !defrost && dt > 0 && heat > 0 && Number.isFinite(electric);
     const source = heating ? Math.max(0, heat - electric) : NaN;
     const share = heating ? source / Math.max(heat, electric) : 0.5;
-    const height = 72, top = 88 - height / 2, split = top + height * share;
+    const height = 52, top = 52 - height / 2, split = top + height * share;
     const band = (x0, y0, x1, y1, h) => {
       const m = (x0 + x1) / 2;
       return `M${x0} ${y0} C${m} ${y0} ${m} ${y1} ${x1} ${y1} V${y1 + h} C${m} ${y1 + h} ${m} ${y0 + h} ${x0} ${y0 + h} Z`;
     };
     const envH = height * share, elH = height - envH;
-    this._$("b-env").setAttribute("d", band(174, 43 - envH / 2, 288, top, envH));
-    this._$("b-el").setAttribute("d", band(174, 133 - elH / 2, 288, split, elH));
-    this._$("b-out").setAttribute("d", band(352, top, 466, top, height));
+    this._$("b-env").setAttribute("d", band(224, 26 - envH / 2, 308, top, envH));
+    this._$("b-el").setAttribute("d", band(224, 78 - elH / 2, 308, split, elH));
+    this._$("b-out").setAttribute("d", band(372, top, 456, top, height));
     this._$("balance").classList.toggle("idle", !heating);
 
     set("b-envv", kw(source)); set("b-elv", kw(electric)); set("b-outv", kw(heat));
