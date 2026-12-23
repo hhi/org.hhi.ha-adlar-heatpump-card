@@ -1,30 +1,13 @@
 /* Adlar Heatpump-kaart (MIT). Gebaseerd op B0bWa/warmtepomp-cards en
  * AMensink/warmtepomp-cards. Zie LICENSE.
  */
-const HPM_WORK_NL = { ECO: "Eco", Eco: "Eco", Normal: "Normaal", "Standard Mode": "Normaal", Boost: "Boost" };
-
-class AdlarHeatpumpCard extends HTMLElement {
-  static getStubConfig() { return { driver: "modbus" }; }
-  setConfig(config) {
-    const driver = config.driver ?? "modbus";
-    if (!Object.hasOwn(ADLAR_PROFILES, driver)) throw new Error("Kies driver modbus, tuya of aurora3.");
-    this._profile = ADLAR_PROFILES[driver];
-    this._config = { title: this._profile.title, buffer_liters: 0, buffer_type: "auto", emitters: "radiator", thermostat_label: "Thermostaat", pump_label: "CV-pomp", ...config };
-    const defaults = Object.fromEntries(Object.entries(this._profile.entities).map(
-      ([role, entityId]) => [role, entityId.replace(".adlar_heatpump_", `.adlar_heatpump_${driver}_`)],
-    ));
-    this._e = { ...defaults, ...(config.entities || {}) };
-    this._indoorLookup = null;
-    if (this._root) {
-      this._render();
-      this._update();
-    }
-  }
+class AdlarHeatpumpCard extends AdlarBaseCard {
+  static configDefaults = { buffer_liters: 0, buffer_type: "auto", emitters: "radiator", thermostat_label: "Thermostaat", pump_label: "CV-pomp" };
   getCardSize() { return 10; }
   getGridOptions() { return { columns: "full", rows: "auto", min_columns: 6 }; }
   set hass(hass) {
     this._hass = hass;
-    this._resolveIndoorEntity();
+    this._resolveEntities();
     // buffervat en afgiftesysteem kunnen uit de integratie komen: bij een andere waarde opnieuw tekenen
     if (!this._root || this._layout() !== this._drawn) this._render();
     this._update();
@@ -45,46 +28,6 @@ class AdlarHeatpumpCard extends HTMLElement {
   }
   _layout() { return `${this._liters()}|${this._isFloor()}`; }
 
-  _entityId(role) {
-    const id = this._e[role];
-    const fallbackRole = `${role}_fallback`;
-    const fallback = this._e[fallbackRole];
-    const overrides = this._config.entities || {};
-    // Een expliciete bron blijft leidend, tenzij ook een fallback is opgegeven.
-    if (!fallback || (Object.hasOwn(overrides, role) && !Object.hasOwn(overrides, fallbackRole))) return id;
-    return Number.isFinite(parseFloat(this._hass?.states[id]?.state)) ? id : fallback;
-  }
-  _infoEntityId(role) {
-    return this._entityId(role === "thermostat" && !this._e.thermostat ? "indoor_temperature" : role);
-  }
-  _st(k) { return this._hass?.states[this._entityId(k)]; }
-  _num(k) { const s = this._st(k); if (!s) return NaN; const v = parseFloat(s.state); return Number.isFinite(v) ? v : NaN; }
-  _on(k) { const s = this._st(k); if (!s) return false; return !["off", "0", "0.0", "false", "unavailable", "unknown", "none", ""].includes(String(s.state).toLowerCase()); }
-  _esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
-  _fmt(v, d = 0) { return Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "–"; }
-  _unit(k, fb = "") { const s = this._st(k); return (s && s.attributes.unit_of_measurement) || fb; }
-  _resolveIndoorEntity() {
-    const entities = this._e;
-    const { supply, thermostat, indoor_temperature: indoor } = entities;
-    const hass = this._hass;
-    if (thermostat || !indoor || hass.states[indoor] || !hass.states[supply] || this._indoorLookup
-      || Object.hasOwn(this._config.entities || {}, "indoor_temperature") || !hass.callWS) return;
-
-    // Een losse kaart kan nog een oude of hernoemde binnensensor hebben. Koppel via de aanvoersensor van dezelfde pomp.
-    this._indoorLookup = hass.callWS({ type: "config/entity_registry/list" }).then((registry) => {
-      if (this._e !== entities) return;
-      const pump = adlarPumps(registry, hass.devices || {}).find(({ entities: linked }) => linked.supply === supply);
-      if (pump?.entities.indoor_temperature) {
-        entities.indoor_temperature = pump.entities.indoor_temperature;
-        this._update();
-      }
-    }).catch(() => { /* Het entiteitenregister kan bij beperkte rechten onbereikbaar zijn. */ });
-  }
-  _indoorTemperature() {
-    return this._e.thermostat
-      ? parseFloat(this._st("thermostat")?.attributes.current_temperature)
-      : this._num("indoor_temperature");
-  }
   _room() {
     const temperature = this._indoorTemperature();
     return Number.isFinite(temperature) ? temperature : 20;
@@ -115,10 +58,6 @@ class AdlarHeatpumpCard extends HTMLElement {
     const s2 = heating ? this._mix(cs, [215, 55, 40], 0.55 * f) : cs;
     const r2 = heating ? this._mix(cr, [240, 195, 70], 0.65 * f) : cr;
     return { s: `rgb(${s2})`, r: `rgb(${r2})`, m: `rgb(${this._mix(s2, r2, 0.5)})` };
-  }
-  _more(k) {
-    const entityId = this._infoEntityId(k); if (!entityId) return;
-    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
   }
   // circulatiepomp in Wilo-stijl: motorkop met led, ronde pompbehuizing met draaiende waaier
   _pump(id, cx, cy, r, k) {
@@ -359,22 +298,13 @@ class AdlarHeatpumpCard extends HTMLElement {
   _update() {
     if (!this._hass || !this._root) return;
     for (const { element, key, fallback } of this._entityLabels) {
-      const name = this._hass.states[this._infoEntityId(key)]?.attributes.friendly_name || fallback;
+      const name = this._entityName(key, fallback);
       if (element.textContent !== name) element.textContent = name;
     }
     const $ = this._$, svg = $("svg");
     const set = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
-    const sup = this._num("supply"), ret = this._num("return"), flow = this._num("flow");
-    const compHz = this._num("comp_hz"), fanHz = this._num("fan_hz");
-    const pwRaw = this._num("power"), pw = /^kw$/i.test(this._unit("power")) ? pwRaw * 1000 : pwRaw;
-    const comp = Number.isFinite(compHz) ? compHz > 0 : this._on("compressor");
-    const fan = Number.isFinite(fanHz) ? fanHz > 0 : comp;
-    const flowing = Number.isFinite(flow) ? flow > 0.5 : comp;
-    const defrost = this._on("defrost"), online = this._on("online");
-    const faultVal = this._num("fault"), fault = Number.isFinite(faultVal) ? faultVal !== 0 : this._on("fault");
-    const power = this._on("power_switch") || !this._st("power_switch");
-    const modeS = this._st("mode"), mode = modeS ? modeS.state : "";
-    const cooling = this._profile.cooling.includes(mode);
+    const live = this._live();
+    const { sup, ret, dt, flow, compHz, fanHz, pw, comp, fan, flowing, defrost, online, fault, mode, cooling, heat, cop, night } = live;
 
     // cv-pomp: aan zolang de thermostaat vraagt (hvac_action heating/cooling)
     const th = this._st("thermostat");
@@ -412,9 +342,9 @@ class AdlarHeatpumpCard extends HTMLElement {
     set("v-amb", T(this._num("ambient"))); set("v-coil", T(this._num("coil")));
     set("v-exh", T(this._num("exhaust"))); set("v-suc", T(this._num("suction")));
     set("v-hps", T(this._num("hp_sat")));
-    set("v-eev", `${this._fmt(this._num("eev"), 0)} ${this._unit("eev", "P")}`);
+    set("v-eev", this._steps("eev"));
     set("v-comp", Number.isFinite(compHz) ? `${this._fmt(compHz, 0)} ${this._unit("comp_hz", "Hz")}` : comp ? "aan" : "uit");
-    set("v-fan", Number.isFinite(fanHz) ? `${this._fmt(fanHz, 0)} ${this._unit("fan_hz", "Hz")}` : fan ? "aan" : "uit");
+    set("v-fan", Number.isFinite(fanHz) ? this._fanSpeed() : fan ? "aan" : "uit");
     const roomTemperature = this._indoorTemperature();
     const thermostatTarget = parseFloat(th?.attributes.temperature);
     let roomText = "–";
@@ -424,26 +354,17 @@ class AdlarHeatpumpCard extends HTMLElement {
     }
     set("v-emos", roomText);
     set("v-set", T(this._num("setpoint")));
-    const dt = sup - ret;
     set("v-dt", Number.isFinite(dt) ? `${this._fmt(dt, 1)} K` : "–");
 
-    // warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW
-    const heatOwn = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
-    const heatExt = this._e.heat ? this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1) : NaN;
-    const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
     set("s-pw", Number.isFinite(pw) ? (pw >= 1000 ? `${this._fmt(pw / 1000, 2)} kW` : `${this._fmt(pw, 0)} W`) : "–");
     set("s-heat", Number.isFinite(heat) ? `${this._fmt(heat, 2)} kW` : "–");
-    const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;
     set("s-cop", Number.isFinite(cop) && cop < 12 ? this._fmt(cop, 1) : "–");
     set("s-today", `${this._fmt(this._num("energy_today"), 2)} kWh`);
-    set("s-mode", mode ? this._profile.modes[mode] ?? mode : "–");
-    const wm = this._st("work_mode"), cv = this._st("curve");
-    const workMode = wm ? this._profile.workModes?.[wm.state] ?? HPM_WORK_NL[wm.state] ?? wm.state : null;
-    set("s-curve", [workMode, cv?.state].filter(Boolean).join(" · ") || "–");
+    set("s-mode", this._modeText(mode));
+    set("s-curve", [this._workMode(), this._text("curve", null)].filter(Boolean).join(" · ") || "–");
     set("s-copday", this._fmt(this._num("cop_today"), 2));
     set("s-cop24", this._fmt(this._num("cop_24h"), 2));
     set("s-adv", T(this._num("advice")));
-    const night = this._e.night ? this._on("night") : false;
     const boiler = this._e.boiler ? this._on("boiler") : false;
     const health = this._e.health ? this._on("health") : false;
     svg.classList.toggle("boiler-on", boiler);
@@ -453,14 +374,7 @@ class AdlarHeatpumpCard extends HTMLElement {
     chip("c-def", defrost); chip("c-on", online); chip("c-fault", fault);
     chip("c-night", night); chip("c-boiler", boiler); chip("c-health", health);
 
-    let txt = "Stand-by", cls = "";
-    if (this._e.online && !online) txt = this._st("online") ? "Geen verbinding" : "Geen gegevens";
-    else if (!power) txt = "Uit";
-    else if (fault) { txt = `Storing (${this._fmt(faultVal, 0)})`; cls = "fault"; }
-    else if (defrost) { txt = "Ontdooien"; cls = "defrost"; }
-    else if (comp && cooling) { txt = `Koelen · ${this._fmt(compHz, 0)} Hz`; cls = "cool"; }
-    else if (comp) { txt = `Verwarmen · ${this._fmt(compHz, 0)} Hz${night ? " · nacht" : ""}`; cls = "heat"; }
-    else if (flowing) txt = "Circulatie (compressor uit)";
+    const { txt, cls } = live.status;
     set("status", txt); $("status").className = `status ${cls}`;
     for (const c of ["heat", "cool", "defrost", "fault"]) svg.classList.toggle(`st-${c}`, cls === c);
   }

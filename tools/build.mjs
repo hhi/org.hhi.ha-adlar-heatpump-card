@@ -30,7 +30,10 @@ ${driver ? `  driver: ${driver}\n` : ""}${view ? `  view: ${view}\n` : ""}`;
 output(`dist/${filename}`, [
   "// Gegenereerd met npm run build. Zie src/ en profiles.json.",
   `const ADLAR_PROFILES = ${JSON.stringify(drivers, null, 2)};`,
+  read("src/base-card.js").trimEnd(),
   read("src/adlar-heatpump-card.js").trimEnd(),
+  read("src/schema-card.js").trimEnd(),
+  read("src/pump-nav.js").trimEnd(),
   read("src/dashboard-companion.js").trimEnd(),
   "",
 ].join("\n\n").trimEnd() + "\n");
@@ -39,4 +42,5 @@ output("dashboards/adlar-heatpump.yaml", dashboardPreset());
 for (const driver of Object.keys(drivers)) {
   output(`dashboards/${driver}.yaml`, dashboardPreset(driver, "overview"));
   output(`dashboards/${driver}-bediening.yaml`, dashboardPreset(driver, "controls"));
+  output(`dashboards/${driver}-schema.yaml`, dashboardPreset(driver, "schema"));
 }

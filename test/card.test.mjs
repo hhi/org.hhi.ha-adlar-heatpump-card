@@ -100,7 +100,42 @@ test('Tuya toont de koudemiddelkring met alleen de driverconfiguratie', () => {
   assert.equal(card._$('v-exh').textContent, '42 °C');
   assert.equal(card._$('v-suc').textContent, '4 °C');
   assert.equal(card._$('v-hps').textContent, '39 °C');
-  assert.equal(card._$('v-eev').textContent, '206 Pulse-steps');
+  assert.equal(card._$('v-eev').textContent, '206 steps');
+});
+
+test('ventilator staat overal in RPM en het expansieventiel in steps', () => {
+  const cases = [
+    ['tuya', 'Hz', '20', '300 RPM'], ['tuya', 'Hz', '0', '0 RPM'], ['tuya', 'Hz', 'unknown', '–'],
+    ['modbus', 'RPM', '600', '600 RPM'], ['aurora3', 'RPM', '620', '620 RPM'], ['modbus', '%', '40', '40 %'],
+  ];
+  for (const [driver, unit, state, expected] of cases) {
+    for (const type of ['adlar-heatpump-card', 'adlar-heatpump-schema-card']) {
+      const card = new (registered.get(type))();
+      card.setConfig({ driver });
+      const hass = snapshot(card, { fan_hz: state, eev: 250 });
+      hass.states[card._e.fan_hz].attributes.unit_of_measurement = unit;
+      hass.states[card._e.eev].attributes.unit_of_measurement = driver === 'tuya' ? 'Pulse-steps' : 'steps';
+      card.hass = hass;
+      const schema = type.includes('schema');
+      if (schema || state !== 'unknown') assert.equal(card._$(schema ? 's-fan' : 'v-fan').textContent, expected, `${type} ${driver}`);
+      assert.equal(card._$(schema ? 's-eev' : 'v-eev').textContent, '250 steps');
+    }
+  }
+});
+
+test('kaartlabels laten de naam van de pomp weg', () => {
+  const card = new Card();
+  card.setConfig({ driver: 'tuya' });
+  const hass = snapshot(card, { power: 1000, cop: 4 });
+  Object.assign(hass.states[card._e.power], { entity_id: card._e.power, attributes: { friendly_name: 'Adlar Tuya Vermogen' } });
+  const asked = [];
+  // Zoals Home Assistant: zonder eigen naam komt er een lege tekst terug
+  hass.formatEntityName = (state, name) => { asked.push(name); return state.entity_id === card._e.power ? 'Vermogen' : ''; };
+  card.hass = hass;
+  const label = (key) => card._root.querySelectorAll('[data-entity-label]').find((element) => element.dataset.entityLabel === key).textContent;
+  assert.equal(label('power'), 'Vermogen');
+  assert.equal(label('cop'), 'COP (actueel)');
+  assert.ok(asked.length && asked.every(({ type }) => type === 'entity'));
 });
 
 test('Tuya toont externe energie en binnentemperatuur met alleen de driverconfiguratie', () => {
@@ -124,26 +159,84 @@ test('Tuya toont externe energie en binnentemperatuur met alleen de driverconfig
   assert.equal(card._infoEntityId('energy_today'), card._e.energy_today_fallback);
 });
 
-test('Tuya vindt een oude binnensensor via de aanvoer van dezelfde pomp', async () => {
+test('Tuya volgt terugkerende entiteiten per pomp zonder nieuwe kaartconfiguratie', async () => {
   const card = new Card();
   card.setConfig({ driver: 'tuya' });
   const legacyIndoor = 'sensor.adlar_heatpump_measure_temperature_indoor';
   const otherIndoor = 'sensor.andere_pomp_binnentemperatuur';
+  const legacyPressure = 'sensor.adlar_heatpump_measure_temperature_temp_current_f_2';
+  const customPower = 'sensor.mijn_tuya_vermogen';
   const registry = [
     registryEntry('other', 'deviceB', 'adlar_enum_mode', 'select.andere_pomp_modus'),
     registryEntry('other', 'deviceB', 'measure_temperature.temp_bottom', 'sensor.andere_pomp_aanvoer'),
     registryEntry('other', 'deviceB', 'measure_temperature.indoor', otherIndoor),
     registryEntry('tuya', 'deviceA', 'adlar_enum_mode', card._e.mode),
     registryEntry('tuya', 'deviceA', 'measure_temperature.temp_bottom', card._e.supply),
+    registryEntry('tuya', 'deviceA', 'adlar_external_power', customPower),
+    registryEntry('tuya', 'deviceA', 'measure_temperature.temp_current_f', legacyPressure),
     registryEntry('tuya', 'deviceA', 'measure_temperature.indoor', legacyIndoor),
   ];
-  const hass = { ...snapshot(card, { supply: 43 }), ...fakeHass(registry) };
+  const hass = { ...snapshot(card, { supply: 43 }), ...fakeHass(registry), entities: {} };
   hass.states[legacyIndoor] = { state: '21.8', attributes: {} };
   hass.states[otherIndoor] = { state: '14', attributes: {} };
+  hass.states[legacyPressure] = { state: '39', attributes: {} };
+  hass.states[customPower] = { state: '1518', attributes: {} };
   card.hass = hass;
-  await card._indoorLookup;
+  await card._entityLookup.promise;
   assert.equal(card._$('v-emos').textContent, '21,8 °C');
   assert.equal(card._infoEntityId('thermostat'), legacyIndoor);
+  assert.equal(card._$('v-hps').textContent, '39 °C');
+  assert.equal(card._infoEntityId('hp_sat'), legacyPressure);
+  assert.equal(card._$('s-pw').textContent, '1,52 kW');
+
+  delete hass.states[legacyIndoor];
+  delete hass.states[legacyPressure];
+  registry.splice(-2);
+  card.hass = { ...hass, entities: {} };
+  await card._entityLookup.promise;
+  assert.equal(card._$('v-emos').textContent, '–');
+  assert.equal(card._$('v-hps').textContent, '–');
+
+  const driverIndoor = 'sensor.adlar_heatpump_tuya_measure_temperature_indoor';
+  const driverPressure = 'sensor.adlar_heatpump_tuya_measure_temperature_temp_current_f';
+  registry.push(
+    registryEntry('tuya', 'deviceA', 'measure_temperature.indoor', driverIndoor),
+    registryEntry('tuya', 'deviceA', 'measure_temperature.temp_current_f', driverPressure),
+  );
+  hass.states[driverIndoor] = { state: '22.2', attributes: {} };
+  hass.states[driverPressure] = { state: '42', attributes: {} };
+  card.hass = { ...hass, entities: {} };
+  await card._entityLookup.promise;
+  assert.equal(card._$('v-emos').textContent, '22,2 °C');
+  assert.equal(card._infoEntityId('thermostat'), driverIndoor);
+  assert.equal(card._$('v-hps').textContent, '42 °C');
+  assert.equal(card._infoEntityId('hp_sat'), driverPressure);
+  assert.equal(card._infoEntityId('power'), customPower);
+});
+
+test('een losse kaart houdt twee Tuya-pompen gescheiden en behoudt expliciete sensoren', async () => {
+  const entries = [
+    registryEntry('a', 'deviceA', 'adlar_enum_mode', 'select.eerste_modus'),
+    registryEntry('a', 'deviceA', 'measure_temperature.temp_bottom', 'sensor.eerste_aanvoer'),
+    registryEntry('a', 'deviceA', 'adlar_cop', 'sensor.eerste_cop'),
+    registryEntry('b', 'deviceB', 'adlar_enum_mode', 'select.tweede_modus'),
+    registryEntry('b', 'deviceB', 'measure_temperature.temp_bottom', 'sensor.tweede_aanvoer'),
+    registryEntry('b', 'deviceB', 'adlar_cop', 'sensor.tweede_cop'),
+    registryEntry('b', 'deviceB', 'adlar_external_power', 'sensor.tweede_vermogen'),
+  ];
+  const card = new Card();
+  const hass = fakeHass(entries);
+  hass.states = {};
+  card.setConfig({ driver: 'tuya' });
+  card.hass = hass;
+  await card._entityLookup.promise;
+  assert.equal(card._infoEntityId('cop'), null);
+
+  card.setConfig({ driver: 'tuya', entities: { supply: 'sensor.tweede_aanvoer', power: 'sensor.mijn_meter' } });
+  card.hass = hass;
+  await card._entityLookup.promise;
+  assert.equal(card._infoEntityId('cop'), 'sensor.tweede_cop');
+  assert.equal(card._infoEntityId('power'), 'sensor.mijn_meter');
 });
 
 test('een gekoppelde thermostaat en expliciete energiemetingen gaan voor', () => {
@@ -216,6 +309,11 @@ function registryEntry(pump, device, capability, entityId, overrides = {}) {
   };
 }
 
+// Entiteiten in een gewone kaart; de eigen kaarten hebben een object met rollen
+function rowIds(card) {
+  return Array.isArray(card.entities) ? card.entities.map(({ entity }) => entity) : [];
+}
+
 function fakeHass(entries, devices = {}) {
   return {
     devices,
@@ -247,8 +345,8 @@ test('alle drivers en meerdere pompen van hetzelfde type krijgen correct gekoppe
 
   const hass = fakeHass(entries, { deviceA: { name_by_user: 'Pomp A' } });
   const result = await Dashboard.generate({}, hass);
-  assert.equal(result.views.length, 8);
-  assert.equal(new Set(result.views.map(({ path }) => path)).size, 8);
+  assert.equal(result.views.length, 16); // per pomp: overzicht, schema, bediening en diagnose
+  assert.equal(new Set(result.views.map(({ path }) => path)).size, 16);
   for (const { pump, device, driver } of fixtures) {
     const path = `pomp-${pump}-${device.toLowerCase()}`;
     const overview = result.views.find((view) => view.path === path);
@@ -257,12 +355,26 @@ test('alle drivers en meerdere pompen van hetzelfde type krijgen correct gekoppe
     assert.equal(overview.cards[0].entities.supply, `sensor.hernoemde_aanvoer_${pump}`);
     assert.equal(overview.cards[0].entities.return, null);
     assert.equal(overview.cards[0].entities.online, null);
-    assert.ok(controls.cards.some((card) => card.entities?.includes(`switch.bediening_${pump}`)));
+    assert.ok(controls.cards.some((card) => rowIds(card).includes(`switch.bediening_${pump}`)));
     for (const otherPump of fixtures.filter((other) => other.pump !== pump)) {
       assert.ok(!JSON.stringify(controls).includes(`switch.bediening_${otherPump.pump}`));
     }
   }
   assert.equal(result.views.find(({ path }) => path === 'pomp-a-devicea').title, 'Pomp A');
+
+  // Eén tabblad per pomp; de rest is een subweergave met een weg terug en een knoppenrij binnen dezelfde pomp
+  const paths = new Set(result.views.map(({ path }) => path));
+  assert.equal(result.views.filter((view) => !view.subview).map(({ path }) => path).sort().join(), fixtures.map(({ pump, device }) => `pomp-${pump}-${device.toLowerCase()}`).join());
+  for (const view of result.views) {
+    const nav = view.type === 'panel' ? view.cards[0].cards[0] : view.badges[0];
+    const base = nav.links[0].path;
+    assert.equal(nav.type, 'custom:adlar-heatpump-nav');
+    assert.equal(nav.links.map(({ title }) => title).join(), 'Overzicht,Schema,Bediening,Diagnose');
+    assert.ok(nav.links.every(({ path }) => paths.has(path) && path.startsWith(base)));
+    assert.equal(nav.links.filter(({ active }) => active).map(({ path }) => path).join(), view.path);
+    assert.equal(view.back_path, view.subview ? base : undefined);
+  }
+  for (const { subview, badges } of (await Dashboard.generate({ view: 'overview' }, hass)).views) assert.equal(subview ?? badges, undefined);
 
   const filtered = await Dashboard.generate({ driver: 'tuya', view: 'controls' }, hass);
   assert.equal(filtered.views.length, 1);
@@ -305,8 +417,17 @@ test('nieuwe en oude entiteit-ID’s blijven per pomp gekoppeld', async () => {
     const overview = result.views.find((view) => view.path === path);
     const controls = result.views.find((view) => view.path === `${path}-bediening`);
     assert.equal(overview.cards[0].entities.cop, `sensor.adlar_heatpump_${suffix}adlar_cop${instanceSuffix}`);
-    assert.ok(controls.cards.some((card) => card.entities?.includes(`switch.adlar_heatpump_${suffix}onoff${instanceSuffix}`)));
+    assert.ok(controls.cards.some((card) => rowIds(card).includes(`switch.adlar_heatpump_${suffix}onoff${instanceSuffix}`)));
   }
+
+  // Het register behoudt de capability en het apparaat als de oude entiteit terugkomt onder de nieuwe naam.
+  entries[4].entity_id = 'sensor.adlar_heatpump_aurora3_adlar_cop';
+  entries[5].entity_id = 'switch.adlar_heatpump_aurora3_onoff';
+  const regenerated = await Dashboard.generate({}, fakeHass(entries));
+  const overview = regenerated.views.find((view) => view.path === 'pomp-aurora3-devicea');
+  const controls = regenerated.views.find((view) => view.path === 'pomp-aurora3-devicea-bediening');
+  assert.equal(overview.cards[0].entities.cop, 'sensor.adlar_heatpump_aurora3_adlar_cop');
+  assert.ok(controls.cards.some((card) => rowIds(card).includes('switch.adlar_heatpump_aurora3_onoff')));
 });
 
 test('een lege of onbereikbare registratie geeft een herkenbare melding', async () => {
@@ -314,4 +435,110 @@ test('een lege of onbereikbare registratie geeft een herkenbare melding', async 
   assert.match(empty.views[0].cards[0].content, /geen passende Adlar-warmtepompen/);
   const unavailable = await Dashboard.generate({}, { async callWS() { throw new Error('disconnected'); } });
   assert.match(unavailable.views[0].cards[0].content, /entiteitenregister is niet bereikbaar/);
+});
+
+const Schema = registered.get('adlar-heatpump-schema-card');
+const { shared, ...profiles } = JSON.parse(readFileSync(new URL('../profiles.json', import.meta.url), 'utf8'));
+const capabilityOf = { modbus: ['adlar_mode', 'measure_temperature.outlet'], tuya: ['adlar_enum_mode', 'measure_temperature.temp_bottom'], aurora3: ['adlar_mode_aurora3', 'measure_temperature.outlet'] };
+
+// Alle entiteiten van een driver, zoals de integratie ze in het register zet
+function fullRegistry(driver, pump = driver) {
+  const ids = new Set(Object.values({ ...shared, ...profiles[driver].entities }).filter(Boolean));
+  return [...ids].map((id) => {
+    const capability = id.split('.')[1].replace(/^adlar_heatpump_/, '');
+    const dotted = capabilityOf[driver].find((name) => name.replaceAll('.', '_') === capability);
+    return registryEntry(pump, `device-${pump}`, dotted ?? capability, id.replace('adlar_heatpump_', `adlar_heatpump_${driver}_`));
+  });
+}
+
+test('de schemakaart staat na de gewone kaart in de kaartkiezer', () => {
+  assert.equal(window.customCards.map(({ type }) => type).join(), 'adlar-heatpump-card,adlar-heatpump-schema-card');
+});
+
+for (const [driver, { cooling }] of Object.entries(cases)) {
+  test(`${driver}: processchema toont metingen, balans en ontbrekende waarden`, () => {
+    const card = new Schema();
+    card.setConfig({ driver });
+    const heating = { modbus: '1', tuya: 'heating', aurora3: '2' }[driver];
+    const readings = { supply: 35, return: 30, flow: 12, power: 1000, online: 'on', power_switch: 'on', comp_hz: 40, cop: 4.19, mode: heating, building_tau: 50 };
+    card.hass = snapshot(card, readings);
+    assert.equal(card._$('p-status').textContent, 'Verwarmen · 40 Hz');
+    assert.equal(card._$('s-sup').textContent, '35,0 °C');
+    assert.equal(card._$('s-flow').textContent, '12,0 L/min');
+    assert.equal(card._$('b-outv').textContent, '4,19 kW');
+    assert.equal(card._$('b-elv').textContent, '1,00 kW');
+    assert.equal(card._$('b-envv').textContent, '3,19 kW');
+    assert.equal(card._$('s-tau').textContent, '50,0 uur');
+    assert.equal(card._$('s-amb').textContent, '–');
+
+    card.hass = snapshot(card, { ...readings, mode: cooling, supply: 12, return: 17 });
+    assert.equal(card._$('b-outl').textContent, 'Koelvermogen');
+    assert.equal(card._$('b-envv').textContent, '–');
+    assert.equal(card._$('s-valve').textContent, driver === 'aurora3' ? '–' : 'Koelen');
+
+    card.hass = snapshot(card, Object.fromEntries(Object.keys(card._e).map((role) => [role, 'unavailable'])));
+    for (const id of ['p-mode', 's-def', 's-pump', 's-fault', 'k-room']) assert.equal(card._$(id).textContent, '–', id);
+    assert.equal(card._$('p-status').textContent, 'Geen verbinding');
+    assert.ok(!card._$('b-note').textContent);
+
+    card.hass = { states: {} };
+    assert.equal(card._$('p-status').textContent, 'Geen gegevens');
+    assert.equal(card._$('b-outv').textContent, '–');
+    assert.equal(card._$('s-valve').textContent, '–');
+    assert.equal(card._$('s-fault').textContent, '–');
+  });
+
+  test(`${driver}: één pomp krijgt zes tabbladen met alleen bestaande entiteiten`, async () => {
+    const entries = fullRegistry(driver);
+    const { views } = await Dashboard.generate({}, { ...fakeHass(entries), states: {} });
+    assert.equal(views.map(({ title }) => title).join(), 'Overzicht,Schema,Bediening,Slimme regeling,Energie & COP,Diagnose');
+    assert.equal(new Set(views.map(({ path }) => path)).size, 6);
+    assert.equal(views[1].type, 'panel');
+    assert.ok(!JSON.stringify(views).includes('adlar-heatpump-nav') && views.every(({ subview }) => !subview));
+    // Het overzicht is om te kijken: niets op dat tabblad stuurt de pomp aan
+    for (const id of views[0].cards.filter(({ type }) => type !== 'history-graph').flatMap(rowIds)) assert.match(id, /^(sensor|binary_sensor)\./);
+    assert.equal(views[1].cards.length, 1);
+    const known = new Set(entries.map((entry) => entry.entity_id));
+    for (const card of views.flatMap((view) => view.cards)) {
+      for (const id of rowIds(card)) assert.ok(known.has(id), id);
+    }
+  });
+}
+
+test('het schema onderscheidt tapwater, cv en een gecombineerde modus', () => {
+  const card = new Schema();
+  card.setConfig({ driver: 'modbus' });
+  for (const [mode, expected] of [['1', 'Cv'], ['2', 'Tapwater'], ['5', 'Cv + tapwater']]) {
+    card.hass = snapshot(card, { mode, flow: 10 });
+    assert.equal(card._$('s-valve').textContent, expected);
+  }
+  card.setConfig({ driver: 'aurora3' });
+  for (const [active, expected] of [['on', 'Tapwater'], ['off', 'Cv']]) {
+    card.hass = snapshot(card, { dhw_active: active, mode: '2' });
+    assert.equal(card._$('s-valve').textContent, expected);
+  }
+});
+
+test('het schema leest de zekerheid van het gebouwmodel ook uit lange tekst', () => {
+  const card = new Schema();
+  card.setConfig({ driver: 'modbus' });
+  card.hass = { states: { [card._e.building_model]: { state: '{"afgekapt', attributes: { value: '{"learning":{"confidence":62}}' } } } };
+  assert.equal(card._$('s-conf').textContent, '62 %');
+});
+
+test('een externe debietmeter gaat voor, behalve bij een eigen debietsensor', () => {
+  for (const [entities, expected] of [[{}, '20,0 L/min'], [{ flow: 'sensor.eigen_debiet' }, '10,0 L/min']]) {
+    const card = new Schema();
+    card.setConfig({ driver: 'modbus', entities });
+    card.hass = snapshot(card, { flow: 10, external_flow: 20 });
+    assert.equal(card._$('s-flow').textContent, expected);
+  }
+});
+
+test('energiegrafieken gebruiken de bron die een waarde geeft', async () => {
+  const entries = fullRegistry('tuya');
+  const internal = 'sensor.adlar_heatpump_tuya_measure_power';
+  const { views } = await Dashboard.generate({ view: 'energy' }, { ...fakeHass(entries), states: { [internal]: { state: '900' } } });
+  assert.equal(views.length, 1);
+  assert.ok(views[0].cards.find(({ title }) => title === 'Verbruik en kosten').entities.some(({ entity }) => entity === internal));
 });
