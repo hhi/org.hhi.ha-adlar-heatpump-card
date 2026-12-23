@@ -398,7 +398,7 @@ class AdlarBaseCard extends HTMLElement {
     if (!s) return fb;
     return (this._hass.formatEntityName ? this._hass.formatEntityName(s, { type: "entity" }) : s.attributes.friendly_name) || fb;
   }
-  // Tuya geeft de ventilator als motorfrequentie in Hz. Omrekening uit de beschrijving van parameter P66: RPM = Hz × 15.
+  // Aurora I/II (Modbus en Tuya) geeft de ventilator als motorfrequentie in Hz. Omrekening uit de beschrijving van parameter P66: RPM = Hz × 15.
   _fanSpeed() {
     const v = this._num("fan_hz"), unit = this._unit("fan_hz", "RPM"), hz = /^hz$/i.test(unit);
     return Number.isFinite(v) ? `${this._fmt(hz ? v * 15 : v, 0)} ${hz ? "RPM" : unit}` : "–";

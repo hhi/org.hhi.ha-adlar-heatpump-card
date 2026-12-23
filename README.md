@@ -126,7 +126,7 @@ Ook het schema schrijft niets naar de pomp: een klik op een waarde opent het det
 
 Voor beheer via YAML is [`dashboards/adlar-heatpump.yaml`](dashboards/adlar-heatpump.yaml) de vaste configuratie voor alle beschikbare warmtepompen. De bestanden in de tabel koppelen ook automatisch, maar tonen alleen één driver en één tabblad. Met `view` kies je zelf een tabblad: `overview`, `schema`, `controls`, `smart`, `energy` of `diagnostics`.
 
-Tuya geeft de ventilator door als frequentie in Hz. De kaarten rekenen die om naar toerental (Hz × 15), zodat alle drivers RPM tonen. Klik je de waarde aan, dan toont Home Assistant de oorspronkelijke entiteit in Hz.
+Aurora I/II geeft de ventilator door als frequentie in Hz, via Modbus en via Tuya. De kaarten rekenen die om naar toerental (Hz × 15), zodat alle drivers RPM tonen. Klik je de waarde aan, dan toont Home Assistant de oorspronkelijke entiteit in Hz.
 
 ## Ontwikkeling
 
