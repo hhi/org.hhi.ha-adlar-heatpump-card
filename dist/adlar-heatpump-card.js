@@ -24,6 +24,40 @@ const ADLAR_PROFILES = {
       "adaptive": "switch.adlar_heatpump_adaptive_control_enabled",
       "adaptive_mode": "select.adlar_heatpump_adaptive_control_mode",
       "indoor_target": "number.adlar_heatpump_target_temperature_indoor",
+      "indoor_temperature": "sensor.adlar_heatpump_measure_temperature_indoor",
+      "external_flow": "sensor.adlar_heatpump_adlar_external_flow",
+      "power_fallback": "sensor.adlar_heatpump_adlar_external_power",
+      "energy_total_fallback": "sensor.adlar_heatpump_adlar_external_energy_total",
+      "cop_method": "sensor.adlar_heatpump_adlar_cop_method",
+      "cop_weekly": "sensor.adlar_heatpump_adlar_cop_weekly",
+      "cop_monthly": "sensor.adlar_heatpump_adlar_cop_monthly",
+      "cop_trend": "sensor.adlar_heatpump_adlar_cop_trend",
+      "scop_quality": "sensor.adlar_heatpump_adlar_scop_quality",
+      "building_c": "sensor.adlar_heatpump_adlar_building_c",
+      "building_ua": "sensor.adlar_heatpump_adlar_building_ua",
+      "building_tau": "sensor.adlar_heatpump_adlar_building_tau",
+      "building_g": "sensor.adlar_heatpump_adlar_building_g",
+      "building_pint": "sensor.adlar_heatpump_adlar_building_pint",
+      "emitter_delay": "sensor.adlar_heatpump_adlar_building_emitter_delay",
+      "building_model": "sensor.adlar_heatpump_building_model_diagnostics",
+      "building_profile": "sensor.adlar_heatpump_building_insight_profile",
+      "simulated_target": "sensor.adlar_heatpump_adlar_simulated_target",
+      "price_now": "sensor.adlar_heatpump_adlar_energy_price_current",
+      "price_next": "sensor.adlar_heatpump_adlar_energy_price_next",
+      "price_category": "sensor.adlar_heatpump_adlar_energy_price_category",
+      "price_forecast": "sensor.adlar_heatpump_adlar_price_forecast_24h",
+      "cheapest_block": "sensor.adlar_heatpump_adlar_cheapest_block_start",
+      "price_savings": "sensor.adlar_heatpump_adlar_price_savings_potential",
+      "cost_hour": "sensor.adlar_heatpump_adlar_energy_cost_hourly",
+      "forecast_advice": "sensor.adlar_heatpump_adlar_forecast_advice",
+      "forecast_cop": "sensor.adlar_heatpump_adlar_forecast_cop_correction",
+      "optimal_delay": "sensor.adlar_heatpump_adlar_optimal_delay",
+      "wind": "sensor.adlar_heatpump_adlar_external_wind_speed",
+      "solar_radiation": "sensor.adlar_heatpump_adlar_external_solar_radiation",
+      "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
+      "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
+      "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+      "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_outlet",
       "return": "sensor.adlar_heatpump_measure_temperature_inlet",
       "ambient": "sensor.adlar_heatpump_measure_temperature_ambient",
@@ -40,7 +74,34 @@ const ADLAR_PROFILES = {
       "curve": "select.adlar_heatpump_adlar_enum_countdown_set",
       "energy_total": "sensor.adlar_heatpump_meter_power",
       "setpoint_dhw": "number.adlar_heatpump_target_temperature_dhw",
-      "fault_text": "sensor.adlar_heatpump_adlar_fault_active"
+      "fault_text": "sensor.adlar_heatpump_adlar_fault_active",
+      "comp_target": "sensor.adlar_heatpump_measure_frequency_comp_target_freq",
+      "pump_pwm": "sensor.adlar_heatpump_adlar_pump_pwm",
+      "dhw_temp": "sensor.adlar_heatpump_measure_temperature_dhw",
+      "buffer_temp": "sensor.adlar_heatpump_measure_temperature_buffer_tank",
+      "total_outlet": "sensor.adlar_heatpump_measure_temperature_total_outlet",
+      "voltage": "sensor.adlar_heatpump_measure_voltage",
+      "current": "sensor.adlar_heatpump_measure_current",
+      "comp_amps": "sensor.adlar_heatpump_measure_current_comp_phase",
+      "antifreeze": "binary_sensor.adlar_heatpump_adlar_antifreeze",
+      "sterilization": "binary_sensor.adlar_heatpump_adlar_sterilization",
+      "running": "binary_sensor.adlar_heatpump_adlar_running",
+      "fault_shutdown": "binary_sensor.adlar_heatpump_adlar_fault_shutdown",
+      "setpoint_cooling": "number.adlar_heatpump_target_temperature_cooling",
+      "setpoint_floor": "number.adlar_heatpump_target_temperature_floor",
+      "lp_sat": "sensor.adlar_heatpump_measure_temperature_lp_sat",
+      "inner_coil": "sensor.adlar_heatpump_measure_temperature_inner_coil",
+      "econ_in": "sensor.adlar_heatpump_measure_temperature_econ_in",
+      "econ_out": "sensor.adlar_heatpump_measure_temperature_econ_out",
+      "evi": "sensor.adlar_heatpump_adlar_evi_step",
+      "ipm": "sensor.adlar_heatpump_measure_temperature_ipm",
+      "plate_hx": "sensor.adlar_heatpump_measure_temperature_plate_hx",
+      "dhw_return": "sensor.adlar_heatpump_measure_temperature_dhw_return",
+      "curve_formula": "sensor.adlar_heatpump_heating_curve_formula",
+      "dhw_curve": "select.adlar_heatpump_adlar_enum_capacity_set_modbus",
+      "backwater": "sensor.adlar_heatpump_adlar_state_backwater_modbus",
+      "firmware": "sensor.adlar_heatpump_adlar_firmware_mcu",
+      "protocol": "sensor.adlar_heatpump_adlar_protocol_version"
     },
     "modes": {
       "0": "Koelen",
@@ -54,6 +115,14 @@ const ADLAR_PROFILES = {
     "cooling": [
       "0",
       "4"
+    ],
+    "hotWater": [
+      "2"
+    ],
+    "hotWaterCombined": [
+      "4",
+      "5",
+      "7"
     ]
   },
   "tuya": {
@@ -79,6 +148,40 @@ const ADLAR_PROFILES = {
       "adaptive": "switch.adlar_heatpump_adaptive_control_enabled",
       "adaptive_mode": "select.adlar_heatpump_adaptive_control_mode",
       "indoor_target": "number.adlar_heatpump_target_temperature_indoor",
+      "indoor_temperature": "sensor.adlar_heatpump_measure_temperature_indoor",
+      "external_flow": "sensor.adlar_heatpump_adlar_external_flow",
+      "power_fallback": "sensor.adlar_heatpump_measure_power",
+      "energy_total_fallback": "sensor.adlar_heatpump_adlar_external_energy_total",
+      "cop_method": "sensor.adlar_heatpump_adlar_cop_method",
+      "cop_weekly": "sensor.adlar_heatpump_adlar_cop_weekly",
+      "cop_monthly": "sensor.adlar_heatpump_adlar_cop_monthly",
+      "cop_trend": "sensor.adlar_heatpump_adlar_cop_trend",
+      "scop_quality": "sensor.adlar_heatpump_adlar_scop_quality",
+      "building_c": "sensor.adlar_heatpump_adlar_building_c",
+      "building_ua": "sensor.adlar_heatpump_adlar_building_ua",
+      "building_tau": "sensor.adlar_heatpump_adlar_building_tau",
+      "building_g": "sensor.adlar_heatpump_adlar_building_g",
+      "building_pint": "sensor.adlar_heatpump_adlar_building_pint",
+      "emitter_delay": "sensor.adlar_heatpump_adlar_building_emitter_delay",
+      "building_model": "sensor.adlar_heatpump_building_model_diagnostics",
+      "building_profile": "sensor.adlar_heatpump_building_insight_profile",
+      "simulated_target": "sensor.adlar_heatpump_adlar_simulated_target",
+      "price_now": "sensor.adlar_heatpump_adlar_energy_price_current",
+      "price_next": "sensor.adlar_heatpump_adlar_energy_price_next",
+      "price_category": "sensor.adlar_heatpump_adlar_energy_price_category",
+      "price_forecast": "sensor.adlar_heatpump_adlar_price_forecast_24h",
+      "cheapest_block": "sensor.adlar_heatpump_adlar_cheapest_block_start",
+      "price_savings": "sensor.adlar_heatpump_adlar_price_savings_potential",
+      "cost_hour": "sensor.adlar_heatpump_adlar_energy_cost_hourly",
+      "forecast_advice": "sensor.adlar_heatpump_adlar_forecast_advice",
+      "forecast_cop": "sensor.adlar_heatpump_adlar_forecast_cop_correction",
+      "optimal_delay": "sensor.adlar_heatpump_adlar_optimal_delay",
+      "wind": "sensor.adlar_heatpump_adlar_external_wind_speed",
+      "solar_radiation": "sensor.adlar_heatpump_adlar_external_solar_radiation",
+      "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
+      "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
+      "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+      "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_temp_bottom",
       "return": "sensor.adlar_heatpump_measure_temperature_temp_top",
       "ambient": "sensor.adlar_heatpump_measure_temperature_around_temp",
@@ -93,12 +196,24 @@ const ADLAR_PROFILES = {
       "mode": "select.adlar_heatpump_adlar_enum_mode",
       "work_mode": "select.adlar_heatpump_adlar_enum_work_mode",
       "curve": "select.adlar_heatpump_adlar_enum_countdown_set",
-      "power_fallback": "sensor.adlar_heatpump_measure_power",
       "energy_today": "sensor.adlar_heatpump_adlar_external_energy_daily",
       "energy_today_fallback": "sensor.adlar_heatpump_meter_power_power_consumption",
-      "indoor_temperature": "sensor.adlar_heatpump_measure_temperature_indoor",
       "energy_total": "sensor.adlar_heatpump_meter_power_electric_total",
-      "connection_diagnostics": "sensor.adlar_heatpump_adlar_connection_diagnostics"
+      "connection_diagnostics": "sensor.adlar_heatpump_adlar_connection_diagnostics",
+      "lp_sat": "sensor.adlar_heatpump_measure_temperature_top_temp_f",
+      "plate_hx": "sensor.adlar_heatpump_measure_temperature_bottom_temp_f",
+      "dhw_temp": "sensor.adlar_heatpump_measure_temperature_around_temp_f",
+      "econ_in": "sensor.adlar_heatpump_measure_temperature_evlin",
+      "econ_out": "sensor.adlar_heatpump_measure_temperature_eviout",
+      "evi": "sensor.adlar_heatpump_adlar_measure_pulse_steps_effluent_temp",
+      "voltage": "sensor.adlar_heatpump_measure_voltage_voltage_current",
+      "current": "sensor.adlar_heatpump_measure_current_cur_current",
+      "setpoint_dhw": "number.adlar_heatpump_adlar_hotwater",
+      "dhw_curve": "select.adlar_heatpump_adlar_enum_capacity_set",
+      "water_mode": "number.adlar_heatpump_adlar_enum_water_mode",
+      "backwater": "binary_sensor.adlar_heatpump_adlar_state_backwater",
+      "firmware": "sensor.adlar_heatpump_adlar_firmware_mcu",
+      "zombies": "sensor.adlar_heatpump_adlar_zombie_detections_daily"
     },
     "modes": {
       "cold": "Koelen",
@@ -112,6 +227,14 @@ const ADLAR_PROFILES = {
     "cooling": [
       "cold",
       "cold_and_hotwater"
+    ],
+    "hotWater": [
+      "hot_water"
+    ],
+    "hotWaterCombined": [
+      "cold_and_hotwater",
+      "heating_and_hot_water",
+      "floor_heatign_and_hot_water"
     ]
   },
   "aurora3": {
@@ -137,6 +260,40 @@ const ADLAR_PROFILES = {
       "adaptive": "switch.adlar_heatpump_adaptive_control_enabled",
       "adaptive_mode": "select.adlar_heatpump_adaptive_control_mode",
       "indoor_target": "number.adlar_heatpump_target_temperature_indoor",
+      "indoor_temperature": "sensor.adlar_heatpump_measure_temperature_indoor",
+      "external_flow": "sensor.adlar_heatpump_adlar_external_flow",
+      "power_fallback": "sensor.adlar_heatpump_adlar_external_power",
+      "energy_total_fallback": "sensor.adlar_heatpump_adlar_external_energy_total",
+      "cop_method": "sensor.adlar_heatpump_adlar_cop_method",
+      "cop_weekly": "sensor.adlar_heatpump_adlar_cop_weekly",
+      "cop_monthly": "sensor.adlar_heatpump_adlar_cop_monthly",
+      "cop_trend": "sensor.adlar_heatpump_adlar_cop_trend",
+      "scop_quality": "sensor.adlar_heatpump_adlar_scop_quality",
+      "building_c": "sensor.adlar_heatpump_adlar_building_c",
+      "building_ua": "sensor.adlar_heatpump_adlar_building_ua",
+      "building_tau": "sensor.adlar_heatpump_adlar_building_tau",
+      "building_g": "sensor.adlar_heatpump_adlar_building_g",
+      "building_pint": "sensor.adlar_heatpump_adlar_building_pint",
+      "emitter_delay": "sensor.adlar_heatpump_adlar_building_emitter_delay",
+      "building_model": "sensor.adlar_heatpump_building_model_diagnostics",
+      "building_profile": "sensor.adlar_heatpump_building_insight_profile",
+      "simulated_target": "sensor.adlar_heatpump_adlar_simulated_target",
+      "price_now": "sensor.adlar_heatpump_adlar_energy_price_current",
+      "price_next": "sensor.adlar_heatpump_adlar_energy_price_next",
+      "price_category": "sensor.adlar_heatpump_adlar_energy_price_category",
+      "price_forecast": "sensor.adlar_heatpump_adlar_price_forecast_24h",
+      "cheapest_block": "sensor.adlar_heatpump_adlar_cheapest_block_start",
+      "price_savings": "sensor.adlar_heatpump_adlar_price_savings_potential",
+      "cost_hour": "sensor.adlar_heatpump_adlar_energy_cost_hourly",
+      "forecast_advice": "sensor.adlar_heatpump_adlar_forecast_advice",
+      "forecast_cop": "sensor.adlar_heatpump_adlar_forecast_cop_correction",
+      "optimal_delay": "sensor.adlar_heatpump_adlar_optimal_delay",
+      "wind": "sensor.adlar_heatpump_adlar_external_wind_speed",
+      "solar_radiation": "sensor.adlar_heatpump_adlar_external_solar_radiation",
+      "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
+      "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
+      "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+      "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_outlet",
       "return": "sensor.adlar_heatpump_measure_temperature_inlet",
       "ambient": "sensor.adlar_heatpump_measure_temperature_ambient",
@@ -152,7 +309,26 @@ const ADLAR_PROFILES = {
       "energy_total": "sensor.adlar_heatpump_meter_power",
       "setpoint_dhw": "number.adlar_heatpump_target_temperature_dhw",
       "dhw": "switch.adlar_heatpump_adlar_dhw_enabled",
-      "fault_text": "sensor.adlar_heatpump_adlar_fault_active"
+      "fault_text": "sensor.adlar_heatpump_adlar_fault_active",
+      "comp_target": "sensor.adlar_heatpump_measure_frequency_comp_target_freq",
+      "pump_pwm": "sensor.adlar_heatpump_adlar_pump_pwm",
+      "dhw_temp": "sensor.adlar_heatpump_measure_temperature_dhw",
+      "buffer_temp": "sensor.adlar_heatpump_measure_temperature_buffer_tank",
+      "total_outlet": "sensor.adlar_heatpump_measure_temperature_total_outlet",
+      "voltage": "sensor.adlar_heatpump_measure_voltage",
+      "current": "sensor.adlar_heatpump_measure_current",
+      "comp_amps": "sensor.adlar_heatpump_measure_current_comp_phase",
+      "antifreeze": "binary_sensor.adlar_heatpump_adlar_antifreeze",
+      "sterilization": "binary_sensor.adlar_heatpump_adlar_sterilization",
+      "running": "binary_sensor.adlar_heatpump_adlar_running",
+      "fault_shutdown": "binary_sensor.adlar_heatpump_adlar_fault_shutdown",
+      "setpoint_cooling": "number.adlar_heatpump_target_temperature_cooling",
+      "setpoint_floor": "number.adlar_heatpump_target_temperature_floor",
+      "high_pressure": "sensor.adlar_heatpump_adlar_high_pressure",
+      "low_pressure": "sensor.adlar_heatpump_adlar_low_pressure",
+      "dhw_active": "binary_sensor.adlar_heatpump_adlar_dhw_active",
+      "backup_heater": "switch.adlar_heatpump_adlar_backup_heater_forced",
+      "disinfection": "binary_sensor.adlar_heatpump_adlar_disinfection_enabled"
     },
     "modes": {
       "0": "Uit",
@@ -167,37 +343,179 @@ const ADLAR_PROFILES = {
     },
     "cooling": [
       "1"
-    ]
+    ],
+    "hotWater": [],
+    "hotWaterCombined": []
   }
 };
 
-/* Adlar Heatpump-kaart (MIT). Gebaseerd op B0bWa/warmtepomp-cards en
- * AMensink/warmtepomp-cards. Zie LICENSE.
- */
-const HPM_WORK_NL = { ECO: "Eco", Eco: "Eco", Normal: "Normaal", "Standard Mode": "Normaal", Boost: "Boost" };
+/* Gedeelde basis van de twee kaarten: configuratie, koppeling met de entiteiten en de afgeleide meetwaarden. */
+const ADLAR_WORK_MODES = { eco: "Eco", normal: "Normaal", "standard mode": "Normaal", boost: "Boost" };
 
-class AdlarHeatpumpCard extends HTMLElement {
+class AdlarBaseCard extends HTMLElement {
+  static configDefaults = {};
   static getStubConfig() { return { driver: "modbus" }; }
   setConfig(config) {
     const driver = config.driver ?? "modbus";
     if (!Object.hasOwn(ADLAR_PROFILES, driver)) throw new Error("Kies driver modbus, tuya of aurora3.");
     this._profile = ADLAR_PROFILES[driver];
-    this._config = { title: this._profile.title, buffer_liters: 0, buffer_type: "auto", emitters: "radiator", thermostat_label: "Thermostaat", pump_label: "CV-pomp", ...config };
+    this._config = { title: this._profile.title, ...this.constructor.configDefaults, ...config };
     const defaults = Object.fromEntries(Object.entries(this._profile.entities).map(
       ([role, entityId]) => [role, entityId.replace(".adlar_heatpump_", `.adlar_heatpump_${driver}_`)],
     ));
+    this._defaults = defaults;
     this._e = { ...defaults, ...(config.entities || {}) };
-    this._indoorLookup = null;
+    this._pumpKey = null;
+    this._entityLookup = null;
     if (this._root) {
       this._render();
       this._update();
     }
   }
+  _entityId(role) {
+    const id = this._e[role];
+    // Een externe debietmeter gaat voor, zoals bij de COP-berekening van de integratie.
+    if (role === "flow" && !Object.hasOwn(this._config.entities || {}, "flow") && this._num("external_flow") > 0) return this._e.external_flow;
+    const fallbackRole = `${role}_fallback`;
+    const fallback = this._e[fallbackRole];
+    const overrides = this._config.entities || {};
+    // Een expliciete bron blijft leidend, tenzij ook een fallback is opgegeven.
+    if (!fallback || (Object.hasOwn(overrides, role) && !Object.hasOwn(overrides, fallbackRole))) return id;
+    return Number.isFinite(parseFloat(this._hass?.states[id]?.state)) ? id : fallback;
+  }
+  _infoEntityId(role) {
+    return this._entityId(role === "thermostat" && !this._e.thermostat ? "indoor_temperature" : role);
+  }
+  _st(k) { return this._hass?.states[this._entityId(k)]; }
+  _num(k) { const s = this._st(k); if (!s) return NaN; const v = parseFloat(s.state); return Number.isFinite(v) ? v : NaN; }
+  _on(k) { const s = this._st(k); if (!s) return false; return !["off", "0", "0.0", "false", "unavailable", "unknown", "none", ""].includes(String(s.state).toLowerCase()); }
+  _esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+  _fmt(v, d = 0) { return Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "–"; }
+  _unit(k, fb = "") { const s = this._st(k); return (s && s.attributes.unit_of_measurement) || fb; }
+  // Naam van de entiteit zonder de apparaatnaam ervoor: de naam van de pomp staat al boven de kaart
+  _entityName(k, fb) {
+    const s = this._hass.states[this._infoEntityId(k)];
+    if (!s) return fb;
+    return (this._hass.formatEntityName ? this._hass.formatEntityName(s, { type: "entity" }) : s.attributes.friendly_name) || fb;
+  }
+  // Aurora I/II (Modbus en Tuya) geeft de ventilator als motorfrequentie in Hz. Omrekening uit de beschrijving van parameter P66: RPM = Hz × 15.
+  _fanSpeed() {
+    const v = this._num("fan_hz"), unit = this._unit("fan_hz", "RPM"), hz = /^hz$/i.test(unit);
+    return Number.isFinite(v) ? `${this._fmt(hz ? v * 15 : v, 0)} ${hz ? "RPM" : unit}` : "–";
+  }
+  // Tuya noemt de eenheid "Pulse-steps", de andere drivers "steps". Het is dezelfde waarde.
+  _steps(k) {
+    const v = this._num(k), unit = this._unit(k, "steps");
+    return Number.isFinite(v) ? `${this._fmt(v, 0)} ${/steps/i.test(unit) ? "steps" : unit}` : "–";
+  }
+  _resolveEntities() {
+    const hass = this._hass;
+    const overrides = this._config.entities || {};
+    if (!hass.callWS || Object.keys(this._defaults).every((role) => Object.hasOwn(overrides, role))) return;
+    const previousLookup = this._entityLookup;
+    if (previousLookup && previousLookup.entities === hass.entities && previousLookup.devices === hass.devices) return;
+
+    const lookup = { entities: hass.entities, devices: hass.devices };
+    this._entityLookup = lookup;
+    lookup.promise = hass.callWS({ type: "config/entity_registry/list" }).then((registry) => {
+      if (this._entityLookup !== lookup) return;
+      const driver = this._config.driver ?? "modbus";
+      const pumps = adlarPumps(registry, hass.devices || {}).filter((pump) => pump.driver === driver);
+      if (!pumps.length && !this._pumpKey) return;
+
+      const pump = this._pumpKey ? pumps.find(({ key }) => key === this._pumpKey) : this._matchPump(pumps, overrides);
+      if (pump) this._pumpKey = pump.key;
+      const entities = Object.fromEntries(Object.keys(this._defaults).map(
+        (role) => [role, pump?.entities[role] ?? null],
+      ));
+      Object.assign(entities, overrides);
+      if (Object.entries(entities).every(([role, id]) => id === this._e[role])) return;
+      this._e = entities;
+      if (this._root) {
+        this._render();
+        this._update();
+      }
+    }).catch(() => { /* Gebruik de huidige koppelingen als het register onbereikbaar is. */ });
+  }
+  _matchPump(pumps, overrides) {
+    // De aanvoer, retour en apparaatbediening identificeren de bedoelde pomp, ook bij meerdere van hetzelfde type.
+    const identityRoles = ["supply", "return", "mode", "power_switch", "online"];
+    const matching = (ids) => pumps.filter((pump) => identityRoles.some(
+      (role) => ids[role] && pump.entities[role] === ids[role],
+    ));
+    const explicitlyMatched = matching(overrides);
+    if (explicitlyMatched.length) return explicitlyMatched.length === 1 ? explicitlyMatched[0] : null;
+    if (pumps.length === 1) return pumps[0];
+    const defaultMatched = matching(this._defaults);
+    return defaultMatched.length === 1 ? defaultMatched[0] : null;
+  }
+  _indoorTemperature() {
+    return this._e.thermostat
+      ? parseFloat(this._st("thermostat")?.attributes.current_temperature)
+      : this._num("indoor_temperature");
+  }
+  _more(k) {
+    const entityId = this._infoEntityId(k); if (!entityId) return;
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+  }
+  _modeText(mode) { return this._profile.modes[mode] ?? (["", "unavailable", "unknown"].includes(mode) ? "–" : mode); }
+  _workMode() {
+    const state = this._st("work_mode")?.state;
+    if (state === undefined) return null;
+    return this._profile.workModes?.[state] ?? ADLAR_WORK_MODES[state.toLowerCase()] ?? this._text("work_mode", null);
+  }
+  // Weergave zoals Home Assistant die geeft (vertaalde keuzes), of `empty` zonder bruikbare waarde
+  _text(k, empty = "–") {
+    const s = this._st(k);
+    if (!s || ["unavailable", "unknown", ""].includes(String(s.state))) return empty;
+    return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state);
+  }
+  // Lange tekst staat in het attribuut `value`, omdat een toestand hooguit 255 tekens mag zijn
+  _json(k) {
+    const s = this._st(k);
+    try { return JSON.parse(s.attributes.value ?? s.state); } catch { return null; }
+  }
+  // Meetwaarden en afgeleiden, voor beide kaarten hetzelfde
+  _live() {
+    const sup = this._num("supply"), ret = this._num("return"), flow = this._num("flow"), dt = sup - ret;
+    const compHz = this._num("comp_hz"), fanHz = this._num("fan_hz");
+    const pw = this._num("power") * (/^kw$/i.test(this._unit("power")) ? 1000 : 1);
+    const comp = Number.isFinite(compHz) ? compHz > 0 : this._on("compressor");
+    const fan = Number.isFinite(fanHz) ? fanHz > 0 : comp;
+    const flowing = Number.isFinite(flow) ? flow > 0.5 : comp;
+    const defrost = this._on("defrost"), online = this._on("online");
+    const faultVal = this._num("fault"), fault = Number.isFinite(faultVal) ? faultVal !== 0 : this._on("fault");
+    const mode = this._st("mode")?.state ?? "";
+    const cooling = this._profile.cooling.includes(mode);
+    const night = this._e.night ? this._on("night") : false;
+    // warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW
+    const heatOwn = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    const heatExt = this._e.heat ? this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1) : NaN;
+    const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
+    const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;
+
+    const status = { txt: "Stand-by", cls: "" };
+    if (this._e.online && !online) status.txt = this._st("online") ? "Geen verbinding" : "Geen gegevens";
+    else if (!this._on("power_switch") && this._st("power_switch")) status.txt = "Uit";
+    else if (fault) Object.assign(status, { txt: `Storing (${this._fmt(faultVal, 0)})`, cls: "fault" });
+    else if (defrost) Object.assign(status, { txt: "Ontdooien", cls: "defrost" });
+    else if (comp && cooling) Object.assign(status, { txt: `Koelen · ${this._fmt(compHz, 0)} Hz`, cls: "cool" });
+    else if (comp) Object.assign(status, { txt: `Verwarmen · ${this._fmt(compHz, 0)} Hz${night ? " · nacht" : ""}`, cls: "heat" });
+    else if (flowing) status.txt = "Circulatie (compressor uit)";
+    return { sup, ret, dt, flow, compHz, fanHz, pw, comp, fan, flowing, defrost, online, faultVal, fault, mode, cooling, night, heat, cop, status };
+  }
+}
+
+/* Adlar Heatpump-kaart (MIT). Gebaseerd op B0bWa/warmtepomp-cards en
+ * AMensink/warmtepomp-cards. Zie LICENSE.
+ */
+class AdlarHeatpumpCard extends AdlarBaseCard {
+  static configDefaults = { buffer_liters: 0, buffer_type: "auto", emitters: "radiator", thermostat_label: "Thermostaat", pump_label: "CV-pomp" };
   getCardSize() { return 10; }
   getGridOptions() { return { columns: "full", rows: "auto", min_columns: 6 }; }
   set hass(hass) {
     this._hass = hass;
-    this._resolveIndoorEntity();
+    this._resolveEntities();
     // buffervat en afgiftesysteem kunnen uit de integratie komen: bij een andere waarde opnieuw tekenen
     if (!this._root || this._layout() !== this._drawn) this._render();
     this._update();
@@ -218,46 +536,6 @@ class AdlarHeatpumpCard extends HTMLElement {
   }
   _layout() { return `${this._liters()}|${this._isFloor()}`; }
 
-  _entityId(role) {
-    const id = this._e[role];
-    const fallbackRole = `${role}_fallback`;
-    const fallback = this._e[fallbackRole];
-    const overrides = this._config.entities || {};
-    // Een expliciete bron blijft leidend, tenzij ook een fallback is opgegeven.
-    if (!fallback || (Object.hasOwn(overrides, role) && !Object.hasOwn(overrides, fallbackRole))) return id;
-    return Number.isFinite(parseFloat(this._hass?.states[id]?.state)) ? id : fallback;
-  }
-  _infoEntityId(role) {
-    return this._entityId(role === "thermostat" && !this._e.thermostat ? "indoor_temperature" : role);
-  }
-  _st(k) { return this._hass?.states[this._entityId(k)]; }
-  _num(k) { const s = this._st(k); if (!s) return NaN; const v = parseFloat(s.state); return Number.isFinite(v) ? v : NaN; }
-  _on(k) { const s = this._st(k); if (!s) return false; return !["off", "0", "0.0", "false", "unavailable", "unknown", "none", ""].includes(String(s.state).toLowerCase()); }
-  _esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
-  _fmt(v, d = 0) { return Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "–"; }
-  _unit(k, fb = "") { const s = this._st(k); return (s && s.attributes.unit_of_measurement) || fb; }
-  _resolveIndoorEntity() {
-    const entities = this._e;
-    const { supply, thermostat, indoor_temperature: indoor } = entities;
-    const hass = this._hass;
-    if (thermostat || !indoor || hass.states[indoor] || !hass.states[supply] || this._indoorLookup
-      || Object.hasOwn(this._config.entities || {}, "indoor_temperature") || !hass.callWS) return;
-
-    // Een losse kaart kan nog een oude of hernoemde binnensensor hebben. Koppel via de aanvoersensor van dezelfde pomp.
-    this._indoorLookup = hass.callWS({ type: "config/entity_registry/list" }).then((registry) => {
-      if (this._e !== entities) return;
-      const pump = adlarPumps(registry, hass.devices || {}).find(({ entities: linked }) => linked.supply === supply);
-      if (pump?.entities.indoor_temperature) {
-        entities.indoor_temperature = pump.entities.indoor_temperature;
-        this._update();
-      }
-    }).catch(() => { /* Het entiteitenregister kan bij beperkte rechten onbereikbaar zijn. */ });
-  }
-  _indoorTemperature() {
-    return this._e.thermostat
-      ? parseFloat(this._st("thermostat")?.attributes.current_temperature)
-      : this._num("indoor_temperature");
-  }
   _room() {
     const temperature = this._indoorTemperature();
     return Number.isFinite(temperature) ? temperature : 20;
@@ -288,10 +566,6 @@ class AdlarHeatpumpCard extends HTMLElement {
     const s2 = heating ? this._mix(cs, [215, 55, 40], 0.55 * f) : cs;
     const r2 = heating ? this._mix(cr, [240, 195, 70], 0.65 * f) : cr;
     return { s: `rgb(${s2})`, r: `rgb(${r2})`, m: `rgb(${this._mix(s2, r2, 0.5)})` };
-  }
-  _more(k) {
-    const entityId = this._infoEntityId(k); if (!entityId) return;
-    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
   }
   // circulatiepomp in Wilo-stijl: motorkop met led, ronde pompbehuizing met draaiende waaier
   _pump(id, cx, cy, r, k) {
@@ -532,22 +806,13 @@ class AdlarHeatpumpCard extends HTMLElement {
   _update() {
     if (!this._hass || !this._root) return;
     for (const { element, key, fallback } of this._entityLabels) {
-      const name = this._hass.states[this._infoEntityId(key)]?.attributes.friendly_name || fallback;
+      const name = this._entityName(key, fallback);
       if (element.textContent !== name) element.textContent = name;
     }
     const $ = this._$, svg = $("svg");
     const set = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
-    const sup = this._num("supply"), ret = this._num("return"), flow = this._num("flow");
-    const compHz = this._num("comp_hz"), fanHz = this._num("fan_hz");
-    const pwRaw = this._num("power"), pw = /^kw$/i.test(this._unit("power")) ? pwRaw * 1000 : pwRaw;
-    const comp = Number.isFinite(compHz) ? compHz > 0 : this._on("compressor");
-    const fan = Number.isFinite(fanHz) ? fanHz > 0 : comp;
-    const flowing = Number.isFinite(flow) ? flow > 0.5 : comp;
-    const defrost = this._on("defrost"), online = this._on("online");
-    const faultVal = this._num("fault"), fault = Number.isFinite(faultVal) ? faultVal !== 0 : this._on("fault");
-    const power = this._on("power_switch") || !this._st("power_switch");
-    const modeS = this._st("mode"), mode = modeS ? modeS.state : "";
-    const cooling = this._profile.cooling.includes(mode);
+    const live = this._live();
+    const { sup, ret, dt, flow, compHz, fanHz, pw, comp, fan, flowing, defrost, online, fault, mode, cooling, heat, cop, night } = live;
 
     // cv-pomp: aan zolang de thermostaat vraagt (hvac_action heating/cooling)
     const th = this._st("thermostat");
@@ -585,9 +850,9 @@ class AdlarHeatpumpCard extends HTMLElement {
     set("v-amb", T(this._num("ambient"))); set("v-coil", T(this._num("coil")));
     set("v-exh", T(this._num("exhaust"))); set("v-suc", T(this._num("suction")));
     set("v-hps", T(this._num("hp_sat")));
-    set("v-eev", `${this._fmt(this._num("eev"), 0)} ${this._unit("eev", "P")}`);
+    set("v-eev", this._steps("eev"));
     set("v-comp", Number.isFinite(compHz) ? `${this._fmt(compHz, 0)} ${this._unit("comp_hz", "Hz")}` : comp ? "aan" : "uit");
-    set("v-fan", Number.isFinite(fanHz) ? `${this._fmt(fanHz, 0)} ${this._unit("fan_hz", "Hz")}` : fan ? "aan" : "uit");
+    set("v-fan", Number.isFinite(fanHz) ? this._fanSpeed() : fan ? "aan" : "uit");
     const roomTemperature = this._indoorTemperature();
     const thermostatTarget = parseFloat(th?.attributes.temperature);
     let roomText = "–";
@@ -597,26 +862,17 @@ class AdlarHeatpumpCard extends HTMLElement {
     }
     set("v-emos", roomText);
     set("v-set", T(this._num("setpoint")));
-    const dt = sup - ret;
     set("v-dt", Number.isFinite(dt) ? `${this._fmt(dt, 1)} K` : "–");
 
-    // warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW
-    const heatOwn = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
-    const heatExt = this._e.heat ? this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1) : NaN;
-    const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
     set("s-pw", Number.isFinite(pw) ? (pw >= 1000 ? `${this._fmt(pw / 1000, 2)} kW` : `${this._fmt(pw, 0)} W`) : "–");
     set("s-heat", Number.isFinite(heat) ? `${this._fmt(heat, 2)} kW` : "–");
-    const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;
     set("s-cop", Number.isFinite(cop) && cop < 12 ? this._fmt(cop, 1) : "–");
     set("s-today", `${this._fmt(this._num("energy_today"), 2)} kWh`);
-    set("s-mode", mode ? this._profile.modes[mode] ?? mode : "–");
-    const wm = this._st("work_mode"), cv = this._st("curve");
-    const workMode = wm ? this._profile.workModes?.[wm.state] ?? HPM_WORK_NL[wm.state] ?? wm.state : null;
-    set("s-curve", [workMode, cv?.state].filter(Boolean).join(" · ") || "–");
+    set("s-mode", this._modeText(mode));
+    set("s-curve", [this._workMode(), this._text("curve", null)].filter(Boolean).join(" · ") || "–");
     set("s-copday", this._fmt(this._num("cop_today"), 2));
     set("s-cop24", this._fmt(this._num("cop_24h"), 2));
     set("s-adv", T(this._num("advice")));
-    const night = this._e.night ? this._on("night") : false;
     const boiler = this._e.boiler ? this._on("boiler") : false;
     const health = this._e.health ? this._on("health") : false;
     svg.classList.toggle("boiler-on", boiler);
@@ -626,14 +882,7 @@ class AdlarHeatpumpCard extends HTMLElement {
     chip("c-def", defrost); chip("c-on", online); chip("c-fault", fault);
     chip("c-night", night); chip("c-boiler", boiler); chip("c-health", health);
 
-    let txt = "Stand-by", cls = "";
-    if (this._e.online && !online) txt = this._st("online") ? "Geen verbinding" : "Geen gegevens";
-    else if (!power) txt = "Uit";
-    else if (fault) { txt = `Storing (${this._fmt(faultVal, 0)})`; cls = "fault"; }
-    else if (defrost) { txt = "Ontdooien"; cls = "defrost"; }
-    else if (comp && cooling) { txt = `Koelen · ${this._fmt(compHz, 0)} Hz`; cls = "cool"; }
-    else if (comp) { txt = `Verwarmen · ${this._fmt(compHz, 0)} Hz${night ? " · nacht" : ""}`; cls = "heat"; }
-    else if (flowing) txt = "Circulatie (compressor uit)";
+    const { txt, cls } = live.status;
     set("status", txt); $("status").className = `status ${cls}`;
     for (const c of ["heat", "cool", "defrost", "fault"]) svg.classList.toggle(`st-${c}`, cls === c);
   }
@@ -649,6 +898,438 @@ if (!window.customCards.some((card) => card.type === ADLAR_CARD_TYPE)) {
     documentationURL: "https://github.com/hhi/org.hhi.ha-adlar-heatpump-card",
   });
 }
+
+/* Processchema: kernwaarden, energiebalans en het schema van koudemiddel- en waterkring.
+ * Overgezet uit het processchema van de Homey-app Adlar Castra Warmtepomp, van dezelfde maker.
+ */
+class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
+  getCardSize() { return 16; }
+  getGridOptions() { return { columns: "full", rows: "auto", min_columns: 6 }; }
+  set hass(hass) {
+    this._hass = hass;
+    this._resolveEntities();
+    if (!this._root) this._render();
+    this._update();
+  }
+
+  // ── Bouwstenen ──────────────────────────────────────────────────────────────
+  _tile(role, color, label, id, extra) {
+    return `<div class="tile click" data-k="${role}" style="--c:var(--${color})"><div class="k">${label}</div><div class="big" id="${id}">–</div>${extra}</div>`;
+  }
+  _sub(role, id) { return `<div class="sub" data-k="${role}" id="${id}"></div>`; }
+  _box(x, y, w, h, color, rx = 10) {
+    return `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="stroke:var(--${color})"/>`;
+  }
+  _title(x, y, text, anchor = "middle") { return `<text class="ttl" x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`; }
+  _value(role, id, x, y, cls = "val", anchor = "middle") {
+    return `<text class="${cls} click" data-k="${role}" id="${id}" x="${x}" y="${y}" text-anchor="${anchor}">–</text>`;
+  }
+  // meetpunt op een leiding: naam met waarde
+  _tag(role, id, x, y, w, color, label) {
+    return `<g class="click" data-k="${role}">${this._box(x, y, w, 40, color, 6)}<text class="lbl" x="${x + w / 2}" y="${y + 15}" text-anchor="middle">${label}</text><text class="val" id="${id}" x="${x + w / 2}" y="${y + 32}" text-anchor="middle">–</text></g>`;
+  }
+  _row(role, id, x1, x2, y, label) {
+    return `<g class="click" data-k="${role}"><text class="row" x="${x1}" y="${y}">${label}</text><text class="row strong" id="${id}" x="${x2}" y="${y}" text-anchor="end">–</text></g>`;
+  }
+  _pipe(id, color, d, width = 5) { return `<path class="pipe" id="${id}" d="${d}" style="stroke:var(--${color});stroke-width:${width}"/>`; }
+  _arrow(x, y, angle, color) {
+    return `<path class="arrow" d="M-6 -6 L6 0 L-6 6 Z" transform="translate(${x} ${y}) rotate(${angle})" style="fill:var(--${color})"/>`;
+  }
+
+  _statusRows() {
+    const rows = {
+      modbus: [["backwater", "Circulatie"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"]],
+      tuya: [["backwater", "Retourwater"], ["work_mode", "Werkstand"], ["defrost_count", "Ontdooicycli (24 uur)"]],
+      aurora3: [["backup_heater", "Bijverwarming geforceerd"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"]],
+    };
+    return rows[this._config.driver ?? "modbus"];
+  }
+
+  _render() {
+    if (!this._root) this._root = this.attachShadow({ mode: "open" });
+    const has = (role) => Object.hasOwn(this._profile.entities, role);
+    const evi = has("econ_in"), pressures = has("high_pressure");
+    const statusRows = this._statusRows();
+    this._root.innerHTML = `
+<style>
+  :host{display:block;
+    --hot:#ef4444;--liquid:#f59e0b;--evi:#a855f7;--twophase:#14b8a6;--suction:#38bdf8;--supply:#f97316;--return:#3b82f6;
+    --power:#eab308;--ok:#22c55e;--air:#0ea5e9;--room:#a855f7;--line:var(--divider-color,#cbd5e1);
+    --fg:var(--primary-text-color,#1e293b);--muted:var(--secondary-text-color,#64748b);
+    --surface:var(--card-background-color,#fff);--soft:var(--secondary-background-color,#f1f5f9)}
+  ha-card{padding:14px;overflow:hidden;color:var(--fg)}
+  .click{cursor:pointer}
+  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .title{font-size:1.2rem;font-weight:600}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{font-size:.82rem;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+  .pill.heat{background:rgba(249,115,22,.2)}
+  .pill.cool,.pill.defrost{background:rgba(59,130,246,.2)}
+  .pill.fault{background:rgba(239,68,68,.25)}
+  .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px;margin-bottom:12px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,30%),1fr));gap:8px}
+  .tile{background:var(--soft);border-left:4px solid var(--c);border-radius:10px;padding:8px 10px;min-width:0}
+  .tile .k{font-size:.75rem;color:var(--muted)}
+  .tile .big{font-size:1.35rem;font-weight:700;margin:2px 0;overflow-wrap:anywhere}
+  .tile .sub{font-size:.75rem;color:var(--muted)}
+  .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+  .bar div{height:100%;width:0;background:var(--c);transition:width .6s}
+  .balance{background:var(--soft);border-radius:10px;padding:8px 10px}
+  .balance .k{font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+  svg{display:block;width:100%;height:auto;font-family:var(--ha-font-family-body,var(--paper-font-body1_-_font-family,sans-serif))}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll svg{min-width:900px}
+  text{fill:var(--fg)}
+  .zone{fill:var(--soft);stroke:var(--line);stroke-width:1.2}
+  .zonelbl{font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+  .box{fill:var(--surface);stroke-width:1.8}
+  .ttl{font-size:13px;font-weight:700}
+  .lbl{font-size:11px;fill:var(--muted)}
+  .val{font-size:14px;font-weight:700}
+  .huge{font-size:24px;font-weight:700}
+  .row{font-size:12.5px;fill:var(--muted)}
+  .row.strong{font-weight:700;fill:var(--fg)}
+  .click:hover .val,.val.click:hover,.huge.click:hover,.click:hover .strong{text-decoration:underline}
+  .pipe{fill:none;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:14 8;opacity:.3}
+  .arrow{stroke:none;opacity:.45}
+  .ref-on .refrigerant .pipe,.water-on .water .pipe.used,.dhw-on .dhw .pipe{opacity:1;animation:dash 1.2s linear infinite}
+  .ref-on .refrigerant .arrow,.water-on .water .arrow{opacity:1}
+  .fan{transform-origin:120px 668px;transform-box:view-box}
+  .fan-on .fan{animation:spin 3s linear infinite}
+  .pumpwheel{transform-origin:898px 595px;transform-box:view-box}
+  .water-on .pumpwheel{animation:spin 2s linear infinite}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:.75rem;color:var(--muted)}
+  .legend span::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:middle}
+  .flowband{opacity:.65;transition:d .6s}
+  .idle .flowband{opacity:.18}
+  @keyframes dash{to{stroke-dashoffset:-22}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<ha-card>
+  <div class="head"><div class="title">${this._esc(this._config.title)}</div>
+    <div class="pills"><span class="pill" id="p-status">–</span><span class="pill click" data-k="mode" id="p-mode">–</span><span class="pill click" data-k="${has("curve") ? "curve" : "work_mode"}" id="p-work">–</span></div>
+  </div>
+  <div class="top">
+    <div class="tiles">
+      ${this._tile("cop", "ok", "COP nu", "k-cop", this._sub("cop_24h", "k-cop24") + this._sub("scop", "k-scop"))}
+      ${this._tile("comp_hz", "air", "Compressor", "k-comp", `${has("comp_target") ? this._sub("comp_target", "k-compt") : this._sub("current", "k-compt")}<div class="bar"><div id="k-compbar"></div></div>`)}
+      ${this._tile("flow", "twophase", "Debiet", "k-flow", `${this._sub("supply", "k-dt")}<div class="bar"><div id="k-flowbar"></div></div>`)}
+      ${this._tile("supply", "supply", "Aanvoer / retour", "k-water", this._sub("setpoint", "k-set"))}
+      ${this._tile("ambient", "suction", "Buiten", "k-amb", this._sub("fan_hz", "k-fan"))}
+      ${this._tile("thermostat", "room", "Binnen", "k-room", this._sub("indoor_target", "k-roomt"))}
+    </div>
+    <div class="balance"><div class="k"><span>Energiebalans</span><span id="b-price"></span></div>
+      <svg id="balance" viewBox="0 0 640 176" role="img" aria-label="Energiebalans">
+        <path class="flowband" id="b-env" style="fill:var(--air)"/><path class="flowband" id="b-el" style="fill:var(--power)"/>
+        <path class="flowband" id="b-out" style="fill:var(--supply)"/>
+        <g class="click" data-k="ambient">${this._box(4, 12, 170, 62, "air", 8)}${this._title(16, 32, "Uit de buitenlucht", "start")}<text class="huge" id="b-envv" x="16" y="60">–</text></g>
+        <g class="click" data-k="power">${this._box(4, 102, 170, 62, "power", 8)}${this._title(16, 122, "Elektrisch", "start")}<text class="huge" id="b-elv" x="16" y="150">–</text></g>
+        <g class="click" data-k="cop">${this._box(288, 50, 64, 76, "ok", 8)}${this._title(320, 76, "COP")}<text class="val" id="b-cop" x="320" y="102" text-anchor="middle" style="font-size:18px">–</text></g>
+        <g class="click" data-k="flow">${this._box(466, 50, 170, 76, "supply", 8)}<text class="ttl" id="b-outl" x="478" y="70">Warmte-afgifte</text><text class="huge" id="b-outv" x="478" y="98">–</text><text class="lbl" id="b-outs" x="478" y="116"></text></g>
+      </svg>
+      <div class="k"><span id="b-note"></span><span class="click" data-k="cost_hour" id="b-cost"></span></div>
+    </div>
+  </div>
+  <div class="scroll"><svg id="svg" viewBox="40 414 1400 608" role="img" aria-label="Processchema van de warmtepomp">
+    <rect class="zone" x="44" y="418" width="600" height="600" rx="12"/><text class="zonelbl" x="62" y="444">KOUDEMIDDELKRING</text>
+    <rect class="zone" x="756" y="418" width="680" height="600" rx="12"/><text class="zonelbl" x="774" y="444">WATERKRING EN WONING</text>
+
+    <g class="refrigerant">
+      ${this._pipe("r-suc", "suction", "M155 595 V515 H270")}${this._arrow(155, 550, -90, "suction")}
+      ${this._pipe("r-dis", "hot", "M450 515 H700 V545")}${this._arrow(625, 515, 0, "hot")}
+      ${this._pipe("r-liq", "liquid", evi ? "M700 815 V835 H460 V925 H430" : "M700 815 V925 H430")}${this._arrow(570, evi ? 835 : 925, 180, "liquid")}
+      ${this._pipe("r-two", "twophase", "M305 925 H155 V795")}${this._arrow(225, 925, 180, "twophase")}${this._arrow(155, 850, -90, "twophase")}
+      ${evi ? `${this._pipe("r-evi1", "liquid", "M530 835 V725 H495", 3)}${this._pipe("r-evi2", "evi", "M375 665 V564", 3)}${this._arrow(375, 640, -90, "evi")}` : ""}
+    </g>
+    ${this._tag("suction", "s-suc", 164, 464, 96, "suction", "Zuiggas")}
+    ${this._tag("exhaust", "s-exh", 486, 464, 110, "hot", "Persgas")}
+
+    ${this._box(270, 464, 180, 100, "air", 12)}
+    <circle cx="308" cy="514" r="24" class="box" style="stroke:var(--air)"/><path d="M294 526 L302 498 H314 L322 526 Z" fill="none" style="stroke:var(--air)" stroke-width="2"/>
+    ${this._title(390, 486, "Compressor")}
+    ${this._value("comp_hz", "s-comp", 390, 514, "huge")}
+    ${has("comp_target") ? this._value("comp_target", "s-compt", 390, 533, "lbl") : ""}
+    ${has("ipm") ? this._value("ipm", "s-ipm", 390, 551, "lbl") : this._value(has("comp_amps") ? "comp_amps" : "current", "s-amp", 390, 551, "lbl")}
+
+    ${this._box(70, 595, 170, 200, "suction")}
+    ${this._title(155, 618, "Verdamper")}
+    <circle cx="120" cy="668" r="30" class="box" style="stroke:var(--line)"/>
+    <g class="fan">${[0, 120, 240].map((a) => `<ellipse cx="120" cy="652" rx="6" ry="12" style="fill:var(--suction)" transform="rotate(${a} 120 668)"/>`).join("")}<circle cx="120" cy="668" r="5" style="fill:var(--fg)"/></g>
+    <rect x="164" y="638" width="56" height="60" rx="4" class="box" style="stroke:var(--suction)"/>${[176, 188, 200, 212].map((x) => `<line x1="${x}" y1="644" x2="${x}" y2="692" style="stroke:var(--suction)" stroke-width="2"/>`).join("")}
+    ${this._value("fan_hz", "s-fan", 155, 722)}
+    ${this._row("ambient", "s-amb", 82, 228, 742, "Buitenlucht")}
+    ${this._row("coil", "s-coil", 82, 228, 761, "Buitenspoel")}
+    ${this._row("defrost", "s-def", 82, 228, 780, "Ontdooien")}
+
+    ${evi ? `${this._box(272, 665, 223, 120, "evi")}
+    ${this._title(383, 687, "EVI-economizer")}
+    ${this._row("econ_in", "s-ein", 286, 481, 710, "Inlaat")}
+    ${this._row("econ_out", "s-eout", 286, 481, 730, "Uitlaat")}
+    ${this._row("evi", "s-evi", 286, 481, 750, "EVI-klep")}
+    <text class="lbl" x="383" y="772" text-anchor="middle">dampinjectie naar de compressor</text>
+    ${this._box(252, 578, 112, 62, "line", 6)}<text class="lbl" x="308" y="593" text-anchor="middle">Verzadiging</text>
+    ${this._row("hp_sat", "s-hps", 260, 356, 611, "Hoog")}${this._row("lp_sat", "s-lps", 260, 356, 630, "Laag")}` : ""}
+    ${pressures ? `${this._box(290, 665, 200, 88, "line")}${this._title(390, 687, "Druk")}
+    ${this._row("high_pressure", "s-hp", 304, 476, 712, "Hogedruk")}${this._row("low_pressure", "s-lp", 304, 476, 734, "Lagedruk")}` : ""}
+
+    <text class="lbl" id="s-reverse" x="344" y="1002" text-anchor="middle"></text>
+    ${this._box(305, 880, 125, 90, "twophase")}
+    <path d="M347 895 L367 907 L347 919 Z M387 895 L367 907 L387 919 Z" style="fill:var(--twophase)"/>
+    <text class="lbl" x="367" y="937" text-anchor="middle">Expansieventiel</text>
+    ${this._value("eev", "s-eev", 367, 957)}
+
+    ${this._box(640, 545, 120, 270, "line", 12)}
+    ${this._title(700, 568, "Condensor")}
+    ${[["668", "hot"], ["684", "liquid"], ["716", "supply"], ["732", "return"]].map(([x, c]) => `<line x1="${x}" y1="586" x2="${x}" y2="735" style="stroke:var(--${c})" stroke-width="3" opacity=".7"/>`).join("")}
+    <line x1="700" y1="586" x2="700" y2="735" style="stroke:var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
+    ${has("plate_hx") ? this._value("plate_hx", "s-hx", 700, 763) : ""}
+    <text class="lbl" id="s-heatl" x="700" y="783" text-anchor="middle">afgifte</text><text class="val" id="s-heat" x="700" y="801" text-anchor="middle">–</text>
+
+    <g class="water">
+      ${this._pipe("w-sup", "supply", "M760 595 H985").replace('class="pipe"', 'class="pipe used"')}${this._arrow(842, 595, 0, "supply")}${this._arrow(948, 595, 0, "supply")}
+      ${this._pipe("w-cv", "supply", "M1029 595 H1080 V705 H1128")}${this._arrow(1080, 655, 90, "supply")}
+      ${this._pipe("w-ret", "return", "M1128 765 H760").replace('class="pipe"', 'class="pipe used"')}${this._arrow(1080, 765, 180, "return")}${this._arrow(830, 765, 180, "return")}
+      <g class="dhw">${this._pipe("w-dhw1", "supply", "M1007 573 V520 H1128", 3)}${this._pipe("w-dhw2", "return", "M1128 565 H1055 V765", 3)}</g>
+    </g>
+    ${this._tag("supply", "s-sup", 768, 540, 100, "supply", "Aanvoer")}
+    ${this._tag("return", "s-ret", 768, 780, 100, "return", "Retour")}
+    <g class="click" data-k="${has("pump_pwm") ? "pump_pwm" : "flow"}"><circle cx="898" cy="595" r="22" class="box" style="stroke:var(--ok)"/>
+      <g class="pumpwheel"><path d="M888 583 L912 595 L888 607 Z" style="fill:var(--ok)"/></g>
+      <text class="lbl" x="898" y="634" text-anchor="middle">Pomp</text><text class="val" id="s-pump" x="898" y="651" text-anchor="middle"></text></g>
+    <g class="click" data-k="${has("dhw_active") ? "dhw_active" : "mode"}">${this._box(985, 573, 44, 44, "liquid", 7)}<text class="ttl" x="1007" y="600" text-anchor="middle">3-weg</text>
+      <text class="lbl" x="1007" y="634" text-anchor="middle">Bedrijf</text><text class="val" id="s-valve" x="1007" y="651" text-anchor="middle">–</text></g>
+    <g class="click" data-k="flow">${this._box(900, 742, 110, 46, "twophase", 8)}<text class="lbl" x="955" y="759" text-anchor="middle">Debiet</text><text class="val" id="s-flow" x="955" y="778" text-anchor="middle">–</text></g>
+
+    ${this._box(772, 855, 336, 139, "line")}
+    ${this._title(790, 879, "Bedrijf en beveiliging", "start")}
+    ${statusRows.map(([role, label], i) => this._row(role, `s-row${i}`, 790, 1092, 904 + i * 22, label)).join("")}
+    ${this._row("fault", "s-fault", 790, 1092, 904 + statusRows.length * 22, "Storingen")}
+
+    ${this._box(1128, 470, 292, 150, "liquid")}
+    <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea580c" stop-opacity=".85"/><stop offset=".65" stop-color="#d97706" stop-opacity=".5"/><stop offset="1" stop-color="#0284c7" stop-opacity=".55"/></linearGradient>
+    <rect x="1146" y="488" width="54" height="112" rx="14" fill="url(#tank)" style="stroke:var(--liquid)" stroke-width="1.8"/>
+    <path d="M1155 518 H1188 A6 6 0 0 1 1188 530 H1160 A6 6 0 0 0 1160 542 H1188 A6 6 0 0 1 1188 554 H1155" fill="none" stroke="#fff" stroke-width="2"/>
+    ${this._title(1216, 492, pressures ? "Tapwater en buffer" : "Tapwater", "start")}
+    ${this._value("dhw_temp", "s-dhw", 1216, 521, "huge", "start")}
+    ${this._row("setpoint_dhw", "s-dhws", 1216, 1406, 545, "Doel")}
+    ${has("dhw_return") ? this._row("dhw_return", "s-dhwr", 1216, 1406, 565, "Retour") : ""}
+    ${has("dhw_curve") ? this._row("dhw_curve", "s-dhwc", 1216, 1406, has("dhw_return") ? 585 : 565, "Tapwatercurve") : ""}
+    ${pressures ? this._row("buffer_temp", "s-buf", 1216, 1406, 565, "Buffervat") + this._row("total_outlet", "s-tot", 1216, 1406, 585, "Totale aanvoer") : ""}
+
+    ${this._box(1128, 645, 292, 349, "room")}
+    ${this._title(1146, 669, "Woning", "start")}
+    ${this._box(1146, 682, 256, 86, "supply", 8)}
+    <text class="lbl" x="1160" y="700">Afgifte</text>
+    ${this._row("supply", "s-emits", 1160, 1388, 719, "Aanvoer")}${this._row("return", "s-emitr", 1160, 1388, 737, "Retour")}
+    <path d="M1160 750 H1384 A4 4 0 0 1 1384 758 H1160" fill="none" style="stroke:var(--supply)" stroke-width="2" opacity=".75"/>
+    ${this._title(1146, 794, "Regeling en gebouwmodel", "start")}
+    ${this._row("thermostat", "s-room", 1146, 1402, 816, "Binnen")}
+    ${this._row("indoor_target", "s-roomt", 1146, 1402, 837, "Gewenst binnen")}
+    ${this._row("setpoint", "s-set", 1146, 1402, 858, "Doel aanvoer")}
+    ${this._row("simulated_target", "s-sim", 1146, 1402, 879, "Berekend doel")}
+    ${this._row("building_c", "s-c", 1146, 1402, 900, "Thermische massa")}
+    ${this._row("building_ua", "s-ua", 1146, 1402, 921, "Warmteverlies")}
+    ${this._row("building_tau", "s-tau", 1146, 1402, 942, "Tijdconstante")}
+    ${this._row("building_model", "s-conf", 1146, 1402, 963, "Zekerheid model")}
+    <rect x="1146" y="973" width="256" height="6" rx="3" style="fill:var(--line)"/><rect id="s-confbar" x="1146" y="973" width="0" height="6" rx="3" style="fill:var(--room)"/>
+  </svg></div>
+  <div class="legend">
+    <span style="--c:var(--hot)">Persgas</span><span style="--c:var(--liquid)">Vloeistof</span>${evi ? '<span style="--c:var(--evi)">Dampinjectie</span>' : ""}
+    <span style="--c:var(--twophase)">Na het expansieventiel</span><span style="--c:var(--suction)">Zuiggas</span><span style="--c:var(--supply)">Aanvoer</span><span style="--c:var(--return)">Retour</span>
+  </div>
+</ha-card>`;
+    this._root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (ev) => {
+      ev.stopPropagation(); this._more(el.dataset.k);
+    }));
+    this._$ = (id) => this._root.getElementById(id);
+  }
+
+  // Getal met de eenheid van Home Assistant
+  _quantity(role, digits = 1, unit = "") {
+    const v = this._num(role);
+    return Number.isFinite(v) ? `${this._fmt(v, digits)} ${this._unit(role, unit)}`.trim() : "–";
+  }
+  // "tapwater", "cv" of bij een gecombineerde modus "beide": dan is niet bekend welke van de twee nu loopt
+  _operation(mode) {
+    if (this._e.dhw_active) return this._text("dhw_active", null) === null ? null : this._on("dhw_active") ? "tapwater" : "cv";
+    if (!Object.hasOwn(this._profile.modes, mode)) return null;
+    if (this._profile.hotWater.includes(mode)) return "tapwater";
+    return this._profile.hotWaterCombined.includes(mode) ? "beide" : "cv";
+  }
+  _faultText(live) {
+    if (!Number.isFinite(live.faultVal)) return "–";
+    if (!live.fault) return "Geen";
+    const text = this._text("fault_text", "") || `Code ${this._fmt(live.faultVal, 0)}`;
+    return text.length > 28 ? `${text.slice(0, 27)}…` : text;
+  }
+
+  _update() {
+    if (!this._hass || !this._root) return;
+    const $ = this._$, live = this._live();
+    const { sup, ret, dt, flow, compHz, pw, comp, fan, flowing, defrost, mode, cooling, heat, cop, status } = live;
+    const set = (id, text) => { const el = $(id); if (el && el.textContent !== text) el.textContent = text; };
+    const T = (role) => { const v = this._num(role); return Number.isFinite(v) ? `${this._fmt(v, 1)} °C` : "–"; };
+    const labelled = (label, text) => (text === "–" ? "" : `${label} ${text}`);
+
+    set("p-status", status.txt); $("p-status").className = `pill ${status.cls}`;
+    set("p-mode", this._modeText(mode));
+    set("p-work", [this._workMode(), this._text("curve", null)].filter(Boolean).join(" · ") || "–");
+
+    // kernwaarden
+    const room = this._indoorTemperature(), roomText = Number.isFinite(room) ? `${this._fmt(room, 1)} °C` : "–";
+    const compText = Number.isFinite(compHz) ? `${this._fmt(compHz, 0)} ${this._unit("comp_hz", "Hz")}` : "–";
+    set("k-cop", this._fmt(cop, 2));
+    set("k-cop24", labelled("24 uur", this._fmt(this._num("cop_24h"), 2)));
+    set("k-scop", labelled("SCOP", this._fmt(this._num("scop"), 2)));
+    set("k-comp", compText);
+    set("k-compt", this._profile.entities.comp_target ? labelled("doel", this._quantity("comp_target", 0, "Hz")) : labelled("stroom", this._quantity("current", 1, "A")));
+    $("k-compbar").style.width = `${Math.max(0, Math.min(100, ((compHz || 0) / 90) * 100))}%`;
+    set("k-flow", this._quantity("flow", 1, "L/min"));
+    set("k-dt", Number.isFinite(dt) ? `ΔT ${this._fmt(dt, 1)} K` : "");
+    $("k-flowbar").style.width = `${Math.max(0, Math.min(100, ((flow || 0) / 30) * 100))}%`;
+    set("k-water", Number.isFinite(sup) || Number.isFinite(ret) ? `${this._fmt(sup, 1)}° / ${this._fmt(ret, 1)}°` : "–");
+    set("k-set", labelled("doel", T("setpoint")));
+    set("k-amb", T("ambient"));
+    set("k-fan", labelled("ventilator", this._fanSpeed()));
+    set("k-room", roomText);
+    set("k-roomt", labelled("gewenst", T("indoor_target")));
+
+    this._updateBalance(set, { comp, compHz, cooling, defrost, dt, heat, pw, cop, flow });
+
+    // koudemiddelkring
+    set("s-suc", T("suction")); set("s-exh", T("exhaust")); set("s-comp", compText);
+    set("s-compt", labelled("doel", this._quantity("comp_target", 0, "Hz")));
+    set("s-ipm", labelled("elektronica", T("ipm")));
+    set("s-amp", labelled("stroom", this._quantity(this._profile.entities.comp_amps ? "comp_amps" : "current", 1, "A")));
+    set("s-fan", this._fanSpeed()); set("s-amb", T("ambient")); set("s-coil", T("coil"));
+    set("s-def", this._text("defrost", null) === null ? "–" : defrost ? "Actief" : "Nee");
+    set("s-ein", T("econ_in")); set("s-eout", T("econ_out")); set("s-hps", T("hp_sat")); set("s-lps", T("lp_sat"));
+    set("s-evi", this._steps("evi")); set("s-eev", this._steps("eev"));
+    set("s-hp", this._quantity("high_pressure", 0, "kPa")); set("s-lp", this._quantity("low_pressure", 0, "kPa"));
+    set("s-hx", T("plate_hx"));
+    set("s-heat", Number.isFinite(heat) ? `${this._fmt(heat, 2)} kW` : "–");
+
+    set("s-heatl", cooling ? "koelvermogen" : "afgifte");
+    set("s-reverse", comp && (cooling || defrost) ? "Getekend in verwarmingsstand; bij koelen en ontdooien loopt deze kring andersom" : "");
+
+    // waterkring
+    const operation = this._operation(mode);
+    set("s-sup", T("supply")); set("s-ret", T("return")); set("s-flow", this._quantity("flow", 1, "L/min"));
+    const pwm = this._num("pump_pwm");
+    set("s-pump", Number.isFinite(pwm) ? `${this._fmt(pwm, 0)} %` : Number.isFinite(flow) || Number.isFinite(compHz) ? (flowing ? "aan" : "uit") : "–");
+    set("s-valve", { tapwater: "Tapwater", cv: cooling ? "Koelen" : "Cv", beide: "Cv + tapwater" }[operation] ?? "–");
+    this._statusRows().forEach(([role], i) => set(`s-row${i}`, role === "work_mode" ? this._workMode() ?? "–" : this._text(role)));
+    set("s-fault", this._faultText(live));
+    set("s-dhw", T("dhw_temp")); set("s-dhws", T("setpoint_dhw")); set("s-dhwr", T("dhw_return")); set("s-dhwc", this._text("dhw_curve"));
+    set("s-buf", T("buffer_temp")); set("s-tot", T("total_outlet"));
+
+    // woning
+    set("s-emits", T("supply")); set("s-emitr", T("return"));
+    set("s-room", roomText); set("s-roomt", T("indoor_target")); set("s-set", T("setpoint")); set("s-sim", T("simulated_target"));
+    set("s-c", this._quantity("building_c", 1)); set("s-ua", this._quantity("building_ua", 2));
+    const tau = this._num("building_tau"); set("s-tau", Number.isFinite(tau) ? `${this._fmt(tau, 1)} uur` : "–");
+    const confidence = Number(this._json("building_model")?.learning?.confidence ?? NaN);
+    set("s-conf", Number.isFinite(confidence) ? `${this._fmt(confidence, 0)} %` : "–");
+    $("s-confbar").setAttribute("width", String(Math.max(0, Math.min(256, (confidence || 0) * 2.56))));
+
+    const svg = $("svg");
+    svg.classList.toggle("ref-on", comp);
+    svg.classList.toggle("fan-on", fan);
+    svg.classList.toggle("water-on", flowing);
+    svg.classList.toggle("dhw-on", flowing && operation === "tapwater");
+    $("w-cv").classList.toggle("used", operation !== "tapwater");
+  }
+
+  _updateBalance(set, { comp, compHz, cooling, defrost, dt, heat, pw, cop, flow }) {
+    const kw = (v) => (Number.isFinite(v) ? `${this._fmt(v, 2)} kW` : "–");
+    const electric = pw / 1000;
+    // De som bron + stroom = warmte klopt alleen als de pomp het water verwarmt.
+    const heating = comp && !cooling && !defrost && dt > 0 && heat > 0 && Number.isFinite(electric);
+    const source = heating ? Math.max(0, heat - electric) : NaN;
+    const share = heating ? source / Math.max(heat, electric) : 0.5;
+    const height = 72, top = 88 - height / 2, split = top + height * share;
+    const band = (x0, y0, x1, y1, h) => {
+      const m = (x0 + x1) / 2;
+      return `M${x0} ${y0} C${m} ${y0} ${m} ${y1} ${x1} ${y1} V${y1 + h} C${m} ${y1 + h} ${m} ${y0 + h} ${x0} ${y0 + h} Z`;
+    };
+    const envH = height * share, elH = height - envH;
+    this._$("b-env").setAttribute("d", band(174, 43 - envH / 2, 288, top, envH));
+    this._$("b-el").setAttribute("d", band(174, 133 - elH / 2, 288, split, elH));
+    this._$("b-out").setAttribute("d", band(352, top, 466, top, height));
+    this._$("balance").classList.toggle("idle", !heating);
+
+    set("b-envv", kw(source)); set("b-elv", kw(electric)); set("b-outv", kw(heat));
+    set("b-cop", Number.isFinite(cop) ? `×${this._fmt(cop, 2)}` : "–");
+    set("b-outl", cooling ? "Koelvermogen" : "Warmte-afgifte");
+    set("b-outs", Number.isFinite(heat) ? `${this._fmt(flow, 1)} L/min × ${this._fmt(Math.abs(dt), 1)} K` : "");
+    let note = "";
+    if (cooling && comp) note = "Bij koelen is er geen warmtebalans";
+    else if (defrost) note = "Tijdens het ontdooien is er geen warmtebalans";
+    else if (compHz === 0) note = "De compressor staat uit";
+    set("b-note", note);
+    const price = this._num("price_now");
+    set("b-price", Number.isFinite(price) && heating && cop > 0 ? `€ ${this._fmt(price, 2)} per kWh stroom → € ${this._fmt(price / cop, 3)} per kWh warmte` : "");
+    set("b-cost", Number.isFinite(price) && Number.isFinite(electric) ? `Nu € ${this._fmt(price * electric, 2)} per uur` : "");
+  }
+}
+
+const ADLAR_SCHEMA_CARD_TYPE = "adlar-heatpump-schema-card";
+if (!customElements.get(ADLAR_SCHEMA_CARD_TYPE)) customElements.define(ADLAR_SCHEMA_CARD_TYPE, AdlarHeatpumpSchemaCard);
+if (!window.customCards.some((card) => card.type === ADLAR_SCHEMA_CARD_TYPE)) {
+  window.customCards.push({
+    type: ADLAR_SCHEMA_CARD_TYPE,
+    name: "Adlar Castra Heatpump processchema",
+    description: "Kernwaarden, energiebalans en schema van koudemiddel- en waterkring",
+    documentationURL: "https://github.com/hhi/org.hhi.ha-adlar-heatpump-card",
+  });
+}
+
+/* Knoppenrij tussen de onderdelen van één pomp. Alleen het dashboard gebruikt haar; ze staat niet in de kaartkiezer.
+ * Home Assistant kent geen tabbladgroepen: bij meerdere pompen zijn de onderdelen subweergaven zonder eigen tabblad.
+ */
+class AdlarHeatpumpNav extends HTMLElement {
+  setConfig(config) {
+    if (!Array.isArray(config.links)) throw new Error("links ontbreekt.");
+    this._links = config.links;
+    // In een paneel ontbreekt de marge die Home Assistant om badges zet; zo blijft de rij op dezelfde hoogte.
+    this._panel = config.panel === true;
+    this._render();
+  }
+  getCardSize() { return 1; }
+
+  _render() {
+    if (!this._root) this._root = this.attachShadow({ mode: "open" });
+    const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    this._root.innerHTML = `
+<style>
+  :host{display:block}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:${this._panel ? 12 : 4}px 0 4px}
+  a{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;box-sizing:border-box;text-decoration:none;
+    font-size:14px;line-height:20px;color:var(--primary-text-color);background:var(--card-background-color);
+    border:1px solid var(--divider-color);--mdc-icon-size:18px}
+  a[aria-current]{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
+  a:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
+  @media (max-width:600px){
+    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:calc(100vw - 24px);margin:0 auto}
+    a{flex-direction:column;gap:2px;padding:6px 4px;border-radius:12px;font-size:12px;line-height:16px;text-align:center}
+  }
+</style>
+<nav aria-label="Onderdelen van deze warmtepomp">${this._links.map(({ title, icon, path, active }) =>
+    `<a href="${esc(path)}"${active ? ' aria-current="page"' : ""}><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(title)}</span></a>`).join("")}</nav>`;
+    this._root.querySelectorAll("a").forEach((link) => link.addEventListener("click", (ev) => {
+      // Een nieuw tabblad of venster openen blijft aan de browser.
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      if (link.hasAttribute("aria-current")) return;
+      history.pushState(null, "", link.getAttribute("href"));
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    }));
+  }
+}
+
+const ADLAR_NAV_TYPE = "adlar-heatpump-nav";
+if (!customElements.get(ADLAR_NAV_TYPE)) customElements.define(ADLAR_NAV_TYPE, AdlarHeatpumpNav);
 
 const ADLAR_DASHBOARD_TYPE = "adlar-heatpump";
 const ADLAR_INTEGRATION = "adlar_heatpump";
@@ -697,43 +1378,151 @@ function adlarPumps(registry, devices) {
   }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
 }
 
-function adlarEntityCard(type, title, entities, roles) {
-  const entries = roles.map((role) => entities[role]).filter(Boolean);
+function adlarEntityCard(type, title, entities, roles, options = {}) {
+  // Alleen de naam van de entiteit: de naam van de pomp staat al op het tabblad en kost te veel ruimte.
+  const entries = [...new Set(roles.map((role) => entities[role]).filter(Boolean))].map((entity) => ({ entity, name: { type: "entity" } }));
   if (!entries.length) return null;
-  const options = type === "history-graph" ? { hours_to_show: 24 } : { show_header_toggle: false };
-  return { type, title, entities: entries, ...options };
+  const defaults = { "history-graph": { hours_to_show: 24 }, entities: { show_header_toggle: false } };
+  return { type, title, entities: entries, ...defaults[type], ...options };
 }
 
-function adlarViews({ key, driver, name, model, entities }, view) {
-  const path = `pomp-${key.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`;
-  const readings = [
-    { type: "custom:adlar-heatpump-card", title: name, driver, entities },
-    adlarEntityCard("entities", "Temperatuur en debiet", entities, ["ambient", "supply", "return", "flow"]),
-    adlarEntityCard("history-graph", "Aanvoer en retour (24 uur)", entities, ["supply", "return"]),
-    adlarEntityCard("entities", "Energie en rendement", {
-      ...entities,
-      power: entities.power ?? entities.power_fallback,
-      energy_today: entities.energy_today ?? entities.energy_today_fallback,
-    }, ["power", "energy_today", "energy_total", "cop", "cop_24h", "scop", "cost_today"]),
-    adlarEntityCard("history-graph", "COP (24 uur)", entities, ["cop"]),
-    adlarEntityCard("entities", "Gebouwinzichten", entities, ["insulation", "preheating", "thermal_storage"]),
-    adlarEntityCard("entities", "Status en diagnose", entities, ["online", "connection", "connection_diagnostics", "comp_hz", "fan_hz", "defrost", "fault", "fault_text", "score", "report"]),
-  ].filter(Boolean);
-  const controls = [
-    adlarEntityCard("entities", "Warmtepomp bedienen", entities, ["power_switch", "mode", "work_mode", "curve", "setpoint", "setpoint_dhw", "dhw"]),
-    adlarEntityCard("entities", "Adaptieve regeling", entities, ["adaptive", "adaptive_mode", "indoor_target"]),
-  ].filter(Boolean);
-  const result = [];
-  if (view !== "controls") result.push({ title: name, path, icon: "mdi:heat-pump", cards: readings });
-  if (view !== "overview" && controls.length) {
-    result.push({
-      title: `${name} · Bediening`,
-      path: `${path}-bediening`,
-      icon: "mdi:tune",
-      cards: [{ type: "markdown", content: `Bediening voor **${model}**.` }, ...controls],
-    });
-  }
-  return result;
+const ADLAR_COP_LABELS = { cop: "Nu", cop_24h: "24 uur", cop_weekly: "Week", cop_monthly: "Maand", scop: "SCOP" };
+
+// Korte labels: naast elkaar is er geen ruimte voor de volledige namen.
+function adlarCopCard(title, entities, roles) {
+  const entries = roles.filter((role) => entities[role]).map((role) => ({ entity: entities[role], name: ADLAR_COP_LABELS[role] }));
+  return entries.length ? { type: "glance", title, columns: entries.length, show_icon: false, entities: entries } : null;
+}
+
+// Kies de bron die nu een waarde geeft; zonder waarden de hoofdbron, en anders de terugvalbron.
+function adlarSource(entities, role, states) {
+  const main = entities[role], fallback = entities[`${role}_fallback`];
+  const measured = (id) => id && Number.isFinite(parseFloat(states?.[id]?.state));
+  return !measured(main) && measured(fallback) ? fallback : main ?? fallback ?? null;
+}
+
+function adlarAlert(entityId, condition, title, text) {
+  if (!entityId) return null;
+  return { type: "conditional", conditions: [{ entity: entityId, ...condition }], card: { type: "markdown", content: `### ${title}\n\n${text}` } };
+}
+
+function adlarReport(entityId) {
+  if (!entityId) return null;
+  // Het rapport is JSON; langer dan 255 tekens staat het in het attribuut `value`.
+  return {
+    type: "markdown",
+    title: "Prestatierapport",
+    content: `{% set r = (state_attr('${entityId}', 'value') or states('${entityId}')) | from_json(default={}) %}{% if r is mapping and r.get('summary') %}{{ r.get('summary') }}
+{% for advice in r.get('recommendations') or [] %}
+- {{ advice }}{% endfor %}{% else %}Er is nog geen rapport gemaakt.{% endif %}`,
+  };
+}
+
+const ADLAR_VIEWS = [
+  {
+    view: "overview", title: "Overzicht", icon: "mdi:heat-pump",
+    cards: (e, { name, driver, entities }) => [
+      adlarAlert(e.online, { condition: "state", state: ["off", "unavailable"] }, "Geen verbinding met de warmtepomp", "De waarden hieronder zijn niet actueel."),
+      adlarAlert(e.fault, { condition: "numeric_state", above: 0 }, "Storing actief",
+        e.fault_text ? `{{ states('${e.fault_text}') }}` : `Storingscode {{ states('${e.fault}') }}`),
+      { type: "custom:adlar-heatpump-card", title: name, driver, entities },
+      adlarEntityCard("entities", "Temperatuur en debiet", e, ["ambient", "supply", "return", "indoor_temperature", "dhw_temp", "flow"]),
+      adlarEntityCard("history-graph", "Vermogen (24 uur)", e, ["power"]),
+      adlarEntityCard("history-graph", "Temperaturen (24 uur)", e, ["supply", "return", "ambient", "setpoint"]),
+      adlarCopCard("Rendement", e, ["cop", "cop_24h", "cop_weekly", "scop"]),
+    ],
+  },
+  {
+    view: "schema", title: "Schema", icon: "mdi:sitemap-outline", options: { type: "panel" },
+    needs: ["supply", "return", "ambient", "comp_hz", "flow"],
+    cards: (e, { name, driver, entities }) => [{ type: "custom:adlar-heatpump-schema-card", title: name, driver, entities }],
+  },
+  {
+    view: "controls", title: "Bediening", path: "bediening", icon: "mdi:tune",
+    cards: (e) => [
+      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater"]),
+      adlarEntityCard("entities", "Tapwater", e, ["dhw", "setpoint_dhw", "dhw_curve", "water_mode"]),
+    ],
+  },
+  {
+    view: "smart", title: "Slimme regeling", path: "slim", icon: "mdi:brain",
+    needs: ["adaptive", "adaptive_mode", "indoor_target", "simulated_target", "building_ua", "price_now"],
+    cards: (e) => [
+      adlarEntityCard("entities", "Adaptieve regeling", e, ["adaptive", "adaptive_mode", "indoor_target", "indoor_temperature", "simulated_target"]),
+      adlarEntityCard("history-graph", "Binnen en aanvoer (48 uur)", e, ["indoor_temperature", "simulated_target", "setpoint", "supply"], { hours_to_show: 48 }),
+      adlarEntityCard("entities", "Gebouwmodel", e, ["building_tau", "building_ua", "building_c", "building_g", "building_pint", "emitter_delay"]),
+      adlarEntityCard("entities", "Gebouwinzichten", e, ["insulation", "preheating", "thermal_storage", "building_profile"]),
+      adlarEntityCard("entities", "Energieprijs", e, ["price_now", "price_next", "price_category", "price_forecast", "cheapest_block", "price_savings"]),
+      adlarEntityCard("entities", "Weer", e, ["forecast_advice", "optimal_delay", "forecast_cop", "wind", "solar_radiation"]),
+    ],
+  },
+  {
+    view: "energy", title: "Energie & COP", path: "energie", icon: "mdi:chart-line",
+    cards: (e) => [
+      adlarCopCard("COP", e, ["cop", "cop_24h", "cop_weekly", "cop_monthly", "scop"]),
+      adlarEntityCard("history-graph", "COP (24 uur)", e, ["cop"]),
+      adlarEntityCard("statistics-graph", "Stroom per dag", e, ["energy_total"], { days_to_show: 30, period: "day", chart_type: "bar", stat_types: ["change"] }),
+      adlarEntityCard("statistics-graph", "COP per dag", e, ["cop_24h"], { days_to_show: 30, period: "day", chart_type: "line", stat_types: ["mean", "min", "max"] }),
+      adlarEntityCard("entities", "Verbruik en kosten", e, ["power", "energy_today", "energy_total", "cost_hour", "cost_today"]),
+      adlarEntityCard("entities", "Herkomst van de COP", e, ["cop_method", "cop_trend", "scop_quality"]),
+      adlarEntityCard("entities", "Ontdooien (24 uur)", e, ["defrost_count", "defrost_minutes", "defrost_power"]),
+      adlarEntityCard("entities", "Prestatiescore", e, ["score"]),
+      adlarReport(e.report),
+    ],
+  },
+  {
+    view: "diagnostics", title: "Diagnose", path: "diagnose", icon: "mdi:stethoscope",
+    cards: (e) => [
+      adlarEntityCard("entities", "Verbinding", e, ["online", "connection", "connection_diagnostics", "disconnects", "zombies"]),
+      adlarEntityCard("entities", "Storingen", e, ["fault", "fault_text", "fault_shutdown"]),
+      adlarEntityCard("entities", "Bedrijfsstatus", e, ["running", "compressor", "defrost", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"]),
+      adlarEntityCard("entities", "Koelcircuit", e, ["comp_hz", "comp_target", "fan_hz", "exhaust", "suction", "coil", "inner_coil", "hp_sat", "lp_sat", "high_pressure", "low_pressure", "econ_in", "econ_out", "eev", "evi", "plate_hx", "ipm"]),
+      adlarEntityCard("entities", "Waterkring", e, ["supply", "return", "flow", "pump_pwm", "total_outlet", "buffer_temp", "dhw_temp", "dhw_return"]),
+      adlarEntityCard("entities", "Elektrisch", e, ["power", "voltage", "current", "comp_amps"]),
+      adlarEntityCard("entities", "Versies", e, ["firmware", "protocol"]),
+    ],
+  },
+];
+
+function adlarViews(pump, view, { single, states }) {
+  const { key, name, entities } = pump;
+  const base = `pomp-${key.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`;
+  const sources = { ...entities };
+  for (const role of ["power", "energy_today", "energy_total"]) sources[role] = adlarSource(entities, role, states);
+  // `needs`: een tabblad heeft pas zin als minstens één van deze rollen bestaat.
+  const useful = ({ needs }) => !needs || needs.some((role) => sources[role]);
+  const views = ADLAR_VIEWS.filter((definition) => (!view || definition.view === view) && useful(definition)).map((definition) => {
+    const cards = definition.cards(sources, pump).filter(Boolean);
+    if (!cards.length) return null;
+    const overview = definition.view === "overview";
+    return {
+      title: single ? definition.title : overview ? name : `${name} · ${definition.title}`,
+      path: overview ? base : `${base}-${definition.path ?? definition.view}`,
+      icon: definition.icon,
+      show_icon_and_title: true,
+      ...definition.options,
+      cards,
+      label: definition.title,
+    };
+  }).filter(Boolean);
+
+  // Meerdere pompen: één tabblad per pomp. De andere onderdelen zijn subweergaven, bereikbaar met een knoppenrij.
+  const grouped = !single && views.length > 1 && views[0].path === base;
+  return views.map(({ label, ...current }) => {
+    if (!grouped) return current;
+    const nav = {
+      type: "custom:adlar-heatpump-nav",
+      links: views.map((other) => ({ title: other.label, icon: other.icon, path: other.path, active: other.path === current.path })),
+    };
+    return {
+      ...current,
+      ...(current.path === base ? {} : { subview: true, back_path: base }),
+      // Een paneel toont één kaart en geen badges
+      ...(current.type === "panel"
+        ? { cards: [{ type: "vertical-stack", cards: [{ ...nav, panel: true }, ...current.cards] }] }
+        : { badges: [nav] }),
+    };
+  });
 }
 
 function adlarDashboardMessage(title, content) {
@@ -756,10 +1545,10 @@ class AdlarHeatpumpDashboard extends HTMLElement {
     } catch {
       return adlarDashboardMessage(title, "Het entiteitenregister is niet bereikbaar. Herlaad het dashboard zodra Home Assistant weer bereikbaar is.");
     }
-    const pumps = adlarPumps(registry, hass.devices || {});
-    const views = pumps
-      .filter((pump) => !config.driver || pump.driver === config.driver)
-      .flatMap((pump) => adlarViews(pump, config.view));
+    const pumps = adlarPumps(registry, hass.devices || {})
+      .filter((pump) => !config.driver || pump.driver === config.driver);
+    const context = { single: pumps.length === 1, states: hass.states };
+    const views = pumps.flatMap((pump) => adlarViews(pump, config.view, context));
     return views.length
       ? { title, views }
       : adlarDashboardMessage(title, "Er zijn geen passende Adlar-warmtepompen met beschikbare entiteiten gevonden. Controleer de Adlar Castra Heatpump-koppeling in Home Assistant.");
@@ -776,7 +1565,7 @@ if (!window.customStrategies.some(
     type: ADLAR_DASHBOARD_TYPE,
     strategyType: "dashboard",
     name: "Adlar Castra Heatpump",
-    description: "Overzicht en bediening met de entiteiten van je eigen Adlar-warmtepompen",
+    description: "Overzicht, processchema, bediening, energie en diagnose met de entiteiten van je eigen Adlar-warmtepompen",
     documentationURL: "https://github.com/hhi/org.hhi.ha-adlar-heatpump-card",
   });
 }

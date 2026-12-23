@@ -1,11 +1,14 @@
 # Adlar Castra Heatpump Card
 
-Dashboard en geanimeerde kaart voor de Home Assistant-integratie [Adlar Castra Heatpump](https://github.com/hhi/org.hhi.ha-adlar-heatpump). In Home Assistant heten beide *Adlar Castra Heatpump*:
+Dashboard en twee kaarten voor de Home Assistant-integratie [Adlar Castra Heatpump](https://github.com/hhi/org.hhi.ha-adlar-heatpump). In Home Assistant heten ze *Adlar Castra Heatpump*:
 
-- **Het dashboard** vindt je warmtepompen in het entiteitenregister en maakt per pomp een overzicht en een bedieningstabblad, met de geanimeerde kaart, grafieken en bediening.
-- **De kaart** (`custom:adlar-heatpump-card`) zet je zelf op een eigen dashboard.
+- **Het dashboard** vindt je warmtepompen in het entiteitenregister en maakt per pomp zes onderdelen: overzicht, processchema, bediening, slimme regeling, energie en diagnose.
+- **De kaart** (`custom:adlar-heatpump-card`) tekent de warmtepomp met leidingen en afgifte. Je kunt haar ook op een eigen dashboard zetten.
+- **Het processchema** (`custom:adlar-heatpump-schema-card`) toont kernwaarden, de energiebalans en de koudemiddel- en waterkring. Ook dat kan op een eigen dashboard.
 
-![Adlar Castra Heatpump-processchema met voorbeeldmetingen](images/adlar-companion.png)
+![Adlar Castra Heatpump-kaart met voorbeeldmetingen](images/adlar-companion.png)
+
+![Processchema met voorbeeldmetingen](images/processchema.png)
 
 ## Installatie
 
@@ -33,9 +36,42 @@ De kaart wordt alleen ingelezen als je Home Assistant opent. Laad daarom na het 
 
 ## Dashboard
 
-Kies **Instellingen → Dashboards → Dashboard toevoegen → Community-dashboards → Adlar Castra Heatpump**. Het dashboard herkent per pomp de driver. Entiteiten die je in Home Assistant hebt uitgezet of verborgen, laat het weg uit de grafieken en de bediening; in de kaart staat dan `–`.
+Kies **Instellingen → Dashboards → Voeg dashboard toe → Community-dashboards → Adlar Castra Heatpump**. Het dashboard herkent per pomp de driver. Entiteiten die je in Home Assistant hebt uitgezet of verborgen, laat het weg uit de grafieken en de bediening; in de kaart staat dan `–`.
 
-Het automatische dashboard koppelt de actuele entiteit-ID’s uit het register. Het ondersteunt zowel `sensor.adlar_heatpump_tuya_adlar_cop` als oudere ID’s met een volgnummer en zelfgekozen ID’s. De losse kaart gebruikt standaard `adlar_heatpump_<driver>_<capability>` en accepteert expliciete entiteit-ID’s via `entities` als je afwijkende namen gebruikt.
+| Onderdeel | Inhoud |
+| --- | --- |
+| Overzicht | De geanimeerde kaart, temperaturen, debiet, vermogen en COP. Bij een storing of verbroken verbinding staat bovenaan een melding |
+| Schema | Het processchema |
+| Bediening | Aan/uit, modus, stooklijn, setpoints en tapwater |
+| Slimme regeling | Adaptieve regeling, gebouwmodel, energieprijs en weer |
+| Energie & COP | COP, verbruik en kosten, statistieken per dag, ontdooien en prestatierapport |
+| Diagnose | Verbinding, storingen, koelcircuit, waterkring, elektrische waarden en versies |
+
+Een kaart of onderdeel waarvoor je pomp geen entiteiten heeft, blijft weg. De statistieken per dag vullen zich zodra Home Assistant ze heeft opgebouwd.
+
+### Meerdere pompen
+
+Heb je meerdere pompen, dan krijgt elke pomp één tabblad met de eigen naam. Een knoppenrij bovenaan de pagina wisselt tussen Overzicht, Schema, Bediening en de andere onderdelen van die pomp. Buiten het overzicht verbergt Home Assistant de tabbladen; de terugpijl of de knop **Overzicht** brengt je terug naar het overzicht van de pomp. Voeg je een pomp toe, dan verschijnt haar tabblad vanzelf. Met één pomp zijn de onderdelen gewone tabbladen.
+
+Wil je toch een dashboard per driver, bijvoorbeeld met een eigen plek in de zijbalk:
+
+1. Kies **Instellingen → Dashboards → Voeg dashboard toe → Leeg nieuw dashboard** en geef het een naam.
+2. Open het dashboard en klik op het potlood. Kies daarna in het menu met de drie puntjes **Ruwe configuratie-editor**.
+3. Vervang alles door deze regels, met bij `driver` de driver van de pomp (`modbus`, `tuya` of `aurora3`):
+
+   ```yaml
+   strategy:
+     type: custom:adlar-heatpump
+     driver: tuya
+   ```
+
+4. Klik op **Bewaar**, sluit de editor en laad de pagina opnieuw.
+
+Begin met een leeg dashboard: in een dashboard uit de lijst kun je de driver niet instellen. Het potlood biedt daar alleen *Controle nemen* aan, en daarna werkt Home Assistant het dashboard niet meer automatisch bij.
+
+### Entiteiten
+
+Het automatische dashboard koppelt de actuele entiteit-ID’s uit het register. Het ondersteunt zowel `sensor.adlar_heatpump_tuya_adlar_cop` als oudere ID’s met een volgnummer en zelfgekozen ID’s. De losse kaarten zoeken de actuele entiteit-ID’s van de pomp ook op in het register. Als het register onbereikbaar is, gebruiken ze de standaard-ID’s met `adlar_heatpump_<driver>_<capability>`. Via `entities` kun je zelf entiteit-ID’s opgeven, bijvoorbeeld om bij meerdere pompen van hetzelfde type de aanvoer van één pomp te kiezen.
 
 ## Kaart
 
@@ -58,19 +94,39 @@ driver: tuya
 | `pump_label` | Label bij de cv-pomp, alleen met buffervat of open verdeler | `CV-pomp` |
 | `entities` | Eigen entiteit-ID's per rol, zoals `supply` (aanvoer), `return` (retour), `power` (vermogen) of `thermostat`. De rollen die de kaart standaard uit de integratie haalt, staan per driver in [`profiles.json`](profiles.json) | uit de integratie |
 
-Met `thermostat` geef je een `climate`-entiteit op. De kaart toont dan de kamertemperatuur van die thermostaat, en met een buffervat of open verdeler draait de cv-pomp in de tekening als de thermostaat verwarmt. Zonder `thermostat` toont de kaart bij `tuya` de binnentemperatuur uit de integratie; bij `modbus` en `aurora3` staat er dan `–`.
+Met `thermostat` geef je een `climate`-entiteit op. De kaart toont dan de kamertemperatuur van die thermostaat, en met een buffervat of open verdeler draait de cv-pomp in de tekening als de thermostaat verwarmt. Zonder `thermostat` toont de kaart de binnentemperatuur die je aan de integratie doorgeeft.
 
 Een waarde die ontbreekt, toont de kaart als `–`. De kaart schrijft niets naar de pomp: een klik op een waarde of onderdeel opent het detailvenster van die entiteit.
 
+## Processchema
+
+Voeg het schema toe via **Kaart toevoegen → Adlar Castra Heatpump processchema**, of in YAML:
+
+```yaml
+type: custom:adlar-heatpump-schema-card
+driver: modbus
+```
+
+De opties `driver`, `title` en `entities` werken hetzelfde als bij de kaart. Het schema volgt het lichte of donkere thema van Home Assistant en komt het best tot zijn recht op de volle breedte; op een telefoon schuif je het tekenvlak opzij.
+
+- De warmte-afgifte is berekend uit debiet en het verschil tussen aanvoer en retour. *Uit de buitenlucht* is de warmte-afgifte min het elektrische vermogen, en staat er alleen tijdens verwarmen.
+- De koudemiddelkring is getekend in verwarmingsstand. Bij koelen en ontdooien loopt hij andersom; het schema meldt dat dan.
+- Aurora I/II meldt niet of er op dat moment tapwater of cv-water wordt verwarmd. In een gecombineerde modus staat bij de driewegklep daarom *Cv + tapwater*.
+- Aurora III heeft geen metingen van de economizer; daar staan de hoge en lage druk.
+
+Ook het schema schrijft niets naar de pomp: een klik op een waarde opent het detailvenster.
+
 ## Ondersteunde drivers
 
-| Driver | Waarde voor `driver` | Optioneel: alleen overzicht | Optioneel: alleen bediening |
-| --- | --- | --- | --- |
-| Aurora I/II Modbus | `modbus` | [YAML](dashboards/modbus.yaml) | [YAML](dashboards/modbus-bediening.yaml) |
-| Aurora I/II Tuya | `tuya` | [YAML](dashboards/tuya.yaml) | [YAML](dashboards/tuya-bediening.yaml) |
-| Aurora III Modbus | `aurora3` | [YAML](dashboards/aurora3.yaml) | [YAML](dashboards/aurora3-bediening.yaml) |
+| Driver | Waarde voor `driver` | Alleen overzicht | Alleen schema | Alleen bediening |
+| --- | --- | --- | --- | --- |
+| Aurora I/II Modbus | `modbus` | [YAML](dashboards/modbus.yaml) | [YAML](dashboards/modbus-schema.yaml) | [YAML](dashboards/modbus-bediening.yaml) |
+| Aurora I/II Tuya | `tuya` | [YAML](dashboards/tuya.yaml) | [YAML](dashboards/tuya-schema.yaml) | [YAML](dashboards/tuya-bediening.yaml) |
+| Aurora III Modbus | `aurora3` | [YAML](dashboards/aurora3.yaml) | [YAML](dashboards/aurora3-schema.yaml) | [YAML](dashboards/aurora3-bediening.yaml) |
 
-Voor beheer via YAML is [`dashboards/adlar-heatpump.yaml`](dashboards/adlar-heatpump.yaml) de vaste configuratie voor alle beschikbare warmtepompen. De optionele bestanden in de tabel koppelen ook automatisch, maar tonen alleen één driver en één tabblad.
+Voor beheer via YAML is [`dashboards/adlar-heatpump.yaml`](dashboards/adlar-heatpump.yaml) de vaste configuratie voor alle beschikbare warmtepompen. De bestanden in de tabel koppelen ook automatisch, maar tonen alleen één driver en één tabblad. Met `view` kies je zelf een tabblad: `overview`, `schema`, `controls`, `smart`, `energy` of `diagnostics`.
+
+Aurora I/II geeft de ventilator door als frequentie in Hz, via Modbus en via Tuya. De kaarten rekenen die om naar toerental (Hz × 15), zodat alle drivers RPM tonen. Klik je de waarde aan, dan toont Home Assistant de oorspronkelijke entiteit in Hz.
 
 ## Ontwikkeling
 
@@ -83,6 +139,8 @@ python3 tools/check-integration.py /pad/naar/org.hhi.ha-adlar-heatpump
 `npm run build` bouwt de kaart en de dashboardbestanden opnieuw op uit `profiles.json`. `tools/check-integration.py` controleert de profielen tegen de capability- en instellingstabellen van een lokale kopie van de integratie.
 
 ## Credits
+
+Het processchema is overgezet uit de Homey-app [Adlar Castra Warmtepomp](https://github.com/hhi/org.hhi.adlar-heatpump), van dezelfde maker. De indeling in zes tabbladen is geïnspireerd op het dashboard van [next_heatpump_homey](https://github.com/B0bWa/next_heatpump_homey) van **B0bWa**.
 
 Met dank aan **B0bWa** voor [warmtepomp-cards](https://github.com/B0bWa/warmtepomp-cards), de directe basis voor deze kaart. Die versie is een fork van het oorspronkelijke [warmtepomp-cards-project van AMensink](https://github.com/AMensink/warmtepomp-cards).
 
