@@ -551,6 +551,16 @@ test('elke sensor uit het profiel van een driver staat op het dashboard', async 
   }
 });
 
+test('compressor en warmte staan bij energie, en blijven weg bij een oudere integratie', async () => {
+  const titles = async (entries) => (await Dashboard.generate({ view: 'energy' }, fakeHass(entries))).views[0].cards.map(({ title }) => title);
+  const entries = fullRegistry('modbus');
+  const added = ['Warmte per dag', 'Compressor', 'Starts per dag'];
+  const current = await titles(entries);
+  for (const title of added) assert.ok(current.includes(title), title);
+  const older = await titles(entries.filter(({ entity_id: id }) => !/adlar_compressor_|adlar_heat_total/.test(id)));
+  assert.deepEqual(older, current.filter((title) => !added.includes(title)));
+});
+
 test('energiegrafieken gebruiken de bron die een waarde geeft', async () => {
   const entries = fullRegistry('tuya');
   const internal = 'sensor.adlar_heatpump_tuya_measure_power';

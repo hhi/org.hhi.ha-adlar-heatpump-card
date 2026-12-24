@@ -44,7 +44,7 @@ Kies **Instellingen → Dashboards → Voeg dashboard toe → Community-dashboar
 | Schema | Het processchema |
 | Bediening | Aan/uit, modus, stooklijn, setpoints en tapwater |
 | Slimme regeling | Adaptieve regeling, gebouwmodel, energieprijs en weer |
-| Energie & COP | COP, verbruik en kosten, statistieken per dag, ontdooien en prestatierapport |
+| Energie & COP | COP, verbruik en kosten, stroom en warmte per dag, compressorstarts en draaiuren, ontdooien en prestatierapport |
 | Diagnose | Verbinding, storingen, koelcircuit, waterkring, elektrische waarden en versies |
 
 Een kaart of onderdeel waarvoor je pomp geen entiteiten heeft, blijft weg. De statistieken per dag vullen zich zodra Home Assistant ze heeft opgebouwd.

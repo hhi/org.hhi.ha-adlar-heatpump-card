@@ -57,6 +57,11 @@ const ADLAR_PROFILES = {
       "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
       "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
       "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+      "comp_starts": "sensor.adlar_heatpump_adlar_compressor_starts_total",
+      "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
+      "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
+      "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+      "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
       "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_outlet",
       "return": "sensor.adlar_heatpump_measure_temperature_inlet",
@@ -189,6 +194,11 @@ const ADLAR_PROFILES = {
       "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
       "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
       "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+      "comp_starts": "sensor.adlar_heatpump_adlar_compressor_starts_total",
+      "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
+      "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
+      "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+      "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
       "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_temp_bottom",
       "return": "sensor.adlar_heatpump_measure_temperature_temp_top",
@@ -305,6 +315,11 @@ const ADLAR_PROFILES = {
       "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
       "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
       "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+      "comp_starts": "sensor.adlar_heatpump_adlar_compressor_starts_total",
+      "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
+      "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
+      "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+      "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
       "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_outlet",
       "return": "sensor.adlar_heatpump_measure_temperature_inlet",
@@ -1443,6 +1458,8 @@ function adlarReport(entityId) {
   };
 }
 
+const ADLAR_CHANGE_PER_DAY = { days_to_show: 30, period: "day", chart_type: "bar", stat_types: ["change"] };
+
 const ADLAR_VIEWS = [
   {
     view: "overview", title: "Overzicht", icon: "mdi:heat-pump",
@@ -1486,10 +1503,13 @@ const ADLAR_VIEWS = [
     cards: (e) => [
       adlarCopCard("COP", e, ["cop", "cop_24h", "cop_weekly", "cop_monthly", "scop"]),
       adlarEntityCard("history-graph", "COP (24 uur)", e, ["cop"]),
-      adlarEntityCard("statistics-graph", "Stroom per dag", e, ["energy_total"], { days_to_show: 30, period: "day", chart_type: "bar", stat_types: ["change"] }),
+      adlarEntityCard("statistics-graph", "Stroom per dag", e, ["energy_total"], ADLAR_CHANGE_PER_DAY),
+      adlarEntityCard("statistics-graph", "Warmte per dag", e, ["heat_total"], ADLAR_CHANGE_PER_DAY),
       adlarEntityCard("statistics-graph", "COP per dag", e, ["cop_24h"], { days_to_show: 30, period: "day", chart_type: "line", stat_types: ["mean", "min", "max"] }),
       adlarEntityCard("entities", "Verbruik en kosten", e, ["power", "energy_today", "energy_total", "cost_hour", "cost_today"]),
       adlarEntityCard("entities", "Herkomst van de COP", e, ["cop_method", "cop_trend", "scop_quality"]),
+      adlarEntityCard("entities", "Compressor", e, ["comp_starts_24h", "comp_run_24h", "comp_starts", "comp_hours", "heat_total"]),
+      adlarEntityCard("statistics-graph", "Starts per dag", e, ["comp_starts"], ADLAR_CHANGE_PER_DAY),
       adlarEntityCard("entities", "Ontdooien (24 uur)", e, ["defrost_count", "defrost_minutes", "defrost_power"]),
       adlarEntityCard("entities", "Prestatiescore", e, ["score"]),
       adlarReport(e.report),
