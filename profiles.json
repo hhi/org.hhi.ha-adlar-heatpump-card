@@ -53,6 +53,13 @@
     "defrost_count": "sensor.adlar_heatpump_adlar_defrost_count_24h",
     "defrost_minutes": "sensor.adlar_heatpump_adlar_defrost_minutes_24h",
     "defrost_power": "sensor.adlar_heatpump_defrost_active_power",
+    "comp_starts": "sensor.adlar_heatpump_adlar_compressor_starts_total",
+    "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
+    "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
+    "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+    "heat": "sensor.adlar_heatpump_adlar_thermal_power",
+    "dt": "sensor.adlar_heatpump_adlar_water_delta_t",
+    "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
     "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count"
   },
   "modbus": {

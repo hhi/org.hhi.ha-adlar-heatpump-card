@@ -85,6 +85,8 @@ function adlarReport(entityId) {
   };
 }
 
+const ADLAR_CHANGE_PER_DAY = { days_to_show: 30, period: "day", chart_type: "bar", stat_types: ["change"] };
+
 const ADLAR_VIEWS = [
   {
     view: "overview", title: "Overzicht", icon: "mdi:heat-pump",
@@ -93,7 +95,7 @@ const ADLAR_VIEWS = [
       adlarAlert(e.fault, { condition: "numeric_state", above: 0 }, "Storing actief",
         e.fault_text ? `{{ states('${e.fault_text}') }}` : `Storingscode {{ states('${e.fault}') }}`),
       { type: "custom:adlar-heatpump-card", title: name, driver, entities },
-      adlarEntityCard("entities", "Temperatuur en debiet", e, ["ambient", "supply", "return", "indoor_temperature", "dhw_temp", "flow"]),
+      adlarEntityCard("entities", "Temperatuur en debiet", e, ["ambient", "supply", "return", "dt", "indoor_temperature", "dhw_temp", "flow"]),
       adlarEntityCard("history-graph", "Vermogen (24 uur)", e, ["power"]),
       adlarEntityCard("history-graph", "Temperaturen (24 uur)", e, ["supply", "return", "ambient", "setpoint"]),
       adlarCopCard("Rendement", e, ["cop", "cop_24h", "cop_weekly", "scop"]),
@@ -128,10 +130,13 @@ const ADLAR_VIEWS = [
     cards: (e) => [
       adlarCopCard("COP", e, ["cop", "cop_24h", "cop_weekly", "cop_monthly", "scop"]),
       adlarEntityCard("history-graph", "COP (24 uur)", e, ["cop"]),
-      adlarEntityCard("statistics-graph", "Stroom per dag", e, ["energy_total"], { days_to_show: 30, period: "day", chart_type: "bar", stat_types: ["change"] }),
+      adlarEntityCard("statistics-graph", "Stroom per dag", e, ["energy_total"], ADLAR_CHANGE_PER_DAY),
+      adlarEntityCard("statistics-graph", "Warmte per dag", e, ["heat_total"], ADLAR_CHANGE_PER_DAY),
       adlarEntityCard("statistics-graph", "COP per dag", e, ["cop_24h"], { days_to_show: 30, period: "day", chart_type: "line", stat_types: ["mean", "min", "max"] }),
       adlarEntityCard("entities", "Verbruik en kosten", e, ["power", "energy_today", "energy_total", "cost_hour", "cost_today"]),
       adlarEntityCard("entities", "Herkomst van de COP", e, ["cop_method", "cop_trend", "scop_quality"]),
+      adlarEntityCard("entities", "Compressor", e, ["comp_starts_24h", "comp_run_24h", "comp_starts", "comp_hours", "heat", "heat_total"]),
+      adlarEntityCard("statistics-graph", "Starts per dag", e, ["comp_starts"], ADLAR_CHANGE_PER_DAY),
       adlarEntityCard("entities", "Ontdooien (24 uur)", e, ["defrost_count", "defrost_minutes", "defrost_power"]),
       adlarEntityCard("entities", "Prestatiescore", e, ["score"]),
       adlarReport(e.report),

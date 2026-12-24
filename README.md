@@ -44,7 +44,7 @@ Kies **Instellingen → Dashboards → Voeg dashboard toe → Community-dashboar
 | Schema | Het processchema |
 | Bediening | Aan/uit, modus, stooklijn, setpoints en tapwater |
 | Slimme regeling | Adaptieve regeling, gebouwmodel, energieprijs en weer |
-| Energie & COP | COP, verbruik en kosten, statistieken per dag, ontdooien en prestatierapport |
+| Energie & COP | COP, verbruik en kosten, stroom en warmte per dag, compressorstarts en draaiuren, ontdooien en prestatierapport |
 | Diagnose | Verbinding, storingen, koelcircuit, waterkring, elektrische waarden en versies |
 
 Een kaart of onderdeel waarvoor je pomp geen entiteiten heeft, blijft weg. De statistieken per dag vullen zich zodra Home Assistant ze heeft opgebouwd.
@@ -109,7 +109,7 @@ driver: modbus
 
 De opties `driver`, `title` en `entities` werken hetzelfde als bij de kaart. Het schema volgt het lichte of donkere thema van Home Assistant en past zich aan de breedte en hoogte van het venster aan; op een telefoon schuif je het tekenvlak opzij.
 
-- De warmte-afgifte is berekend uit debiet en het verschil tussen aanvoer en retour. *Uit de buitenlucht* is de warmte-afgifte min het elektrische vermogen, en staat er alleen tijdens verwarmen.
+- De warmte-afgifte en ΔT komen uit de sensoren van de integratie; klik erop voor de geschiedenis. Heeft de integratie die nog niet, of stel je zelf een aanvoer-, retour- of debietsensor in, dan rekent de kaart ze uit debiet en temperaturen en opent een klik niets. *Uit de buitenlucht* is de warmte-afgifte min het elektrische vermogen, en staat er alleen tijdens verwarmen.
 - De koudemiddelkring is getekend in verwarmingsstand. Bij koelen en ontdooien loopt hij andersom; het schema meldt dat dan.
 - Aurora I/II meldt niet of er op dat moment tapwater of cv-water wordt verwarmd. In een gecombineerde modus staat bij de driewegklep daarom *Cv + tapwater*.
 - Aurora III heeft geen metingen van de economizer; daar staan de hoge en lage druk.

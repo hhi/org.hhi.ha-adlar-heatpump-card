@@ -3,6 +3,7 @@
 import ast
 import json
 from pathlib import Path
+import runpy
 import sys
 
 
@@ -45,11 +46,15 @@ sources = {
     ),
 }
 
+# Capabilities die de Homey-app niet heeft; een oudere integratie heeft dit bestand nog niet
+own_file = integration / "homey" / "own_capabilities.py"
+own = runpy.run_path(str(own_file))["OWN_CAPABILITIES"] if own_file.exists() else {}
+
 for driver, (cap_file, settings_file) in sources.items():
     profile = profiles[driver]
     entities = {**shared, **profile["entities"]}
     known = entity_index(
-        literal(integration / cap_file, "CAPABILITIES"),
+        {**literal(integration / cap_file, "CAPABILITIES"), **own},
         literal(integration / settings_file, "CONFIG_ENTITIES"),
     )
     unknown = set(entities.values()) - known.keys()

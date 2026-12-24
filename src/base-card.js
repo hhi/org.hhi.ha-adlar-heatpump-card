@@ -25,6 +25,9 @@ class AdlarBaseCard extends HTMLElement {
     const id = this._e[role];
     // Een externe debietmeter gaat voor, zoals bij de COP-berekening van de integratie.
     if (role === "flow" && !Object.hasOwn(this._config.entities || {}, "flow") && this._num("external_flow") > 0) return this._e.external_flow;
+    // Bij een eigen bron voor de waterkring horen de sensoren van de integratie niet meer bij de getoonde waarden.
+    if (["heat", "dt"].includes(role) && !Object.hasOwn(this._config.entities || {}, role)
+      && ["supply", "return", "flow"].some((key) => Object.hasOwn(this._config.entities || {}, key))) return undefined;
     const fallbackRole = `${role}_fallback`;
     const fallback = this._e[fallbackRole];
     const overrides = this._config.entities || {};
@@ -107,8 +110,12 @@ class AdlarBaseCard extends HTMLElement {
       : this._num("indoor_temperature");
   }
   _more(k) {
-    const entityId = this._infoEntityId(k); if (!entityId) return;
+    const entityId = this._infoEntityId(k); if (!this._hass?.states[entityId]) return;
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+  }
+  // Zonder entiteit (zoals ΔT bij een oudere integratie) is er niets om te openen
+  _markLinks() {
+    this._root.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("nolink", !this._hass.states[this._infoEntityId(el.dataset.k)]));
   }
   _modeText(mode) { return this._profile.modes[mode] ?? (["", "unavailable", "unknown"].includes(mode) ? "–" : mode); }
   _workMode() {
@@ -140,9 +147,11 @@ class AdlarBaseCard extends HTMLElement {
     const mode = this._st("mode")?.state ?? "";
     const cooling = this._profile.cooling.includes(mode);
     const night = this._e.night ? this._on("night") : false;
-    // warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW
-    const heatOwn = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
-    const heatExt = this._e.heat ? this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1) : NaN;
+    // Zonder sensor: warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW. Bij stilstand en ontdooien geeft de
+    // warmtepomp niets af, ook als er nog water stroomt.
+    const idle = defrost || compHz === 0 || (!Number.isFinite(compHz) && this._st("compressor")?.state === "off");
+    const heatOwn = idle ? 0 : Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    const heatExt = this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1);
     const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
     const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;
 
