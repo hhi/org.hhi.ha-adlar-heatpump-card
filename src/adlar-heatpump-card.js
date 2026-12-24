@@ -119,6 +119,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
   .val{fill:var(--primary-text-color,#222);font-size:15px;font-weight:600;font-family:var(--paper-font-body1_-_font-family,sans-serif)}
   .zone{fill:var(--secondary-text-color,#999);font-size:10px;letter-spacing:.12em;font-family:var(--paper-font-body1_-_font-family,sans-serif)}
   .click{cursor:pointer}
+  .nolink{cursor:default!important}
   .click:hover .val{text-decoration:underline}
   .pipe{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
   .flow{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 12;opacity:0}
@@ -276,7 +277,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
   </div>
   <div class="grid">
     <div class="stat" data-k="power"><div class="k" data-entity-label="power">Elektrisch</div><div class="v" id="s-pw">–</div></div>
-    <div class="stat" data-k="${this._e.heat ? "heat" : "flow"}"><div class="k" data-entity-label="heat">Warmte-afgifte</div><div class="v" id="s-heat">–</div></div>
+    <div class="stat" data-k="heat"><div class="k" data-entity-label="heat">Warmte-afgifte</div><div class="v" id="s-heat">–</div></div>
     <div class="stat" data-k="${this._e.cop ? "cop" : "power"}"><div class="k" data-entity-label="cop">COP (actueel)</div><div class="v" id="s-cop">–</div></div>
     ${this._entityId("energy_today") ? `<div class="stat" data-k="energy_today"><div class="k" data-entity-label="energy_today">Vandaag</div><div class="v" id="s-today">–</div></div>` : ""}
     <div class="stat" data-k="mode"><div class="k" data-entity-label="mode">Modus</div><div class="v" id="s-mode">–</div></div>
@@ -287,7 +288,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
   </div>
 </ha-card>`;
     this._root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (ev) => {
-      ev.stopPropagation(); const k = el.dataset.k; this._more(k === "dt" ? "supply" : k);
+      ev.stopPropagation(); this._more(el.dataset.k);
     }));
     this._entityLabels = Array.from(this._root.querySelectorAll("[data-entity-label]"), (element) => ({
       element, key: element.dataset.entityLabel, fallback: element.textContent,
@@ -301,6 +302,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
       const name = this._entityName(key, fallback);
       if (element.textContent !== name) element.textContent = name;
     }
+    this._markLinks();
     const $ = this._$, svg = $("svg");
     const set = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
     const live = this._live();

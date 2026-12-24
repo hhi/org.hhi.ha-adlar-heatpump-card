@@ -61,6 +61,8 @@ const ADLAR_PROFILES = {
       "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
       "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
       "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+      "heat": "sensor.adlar_heatpump_adlar_thermal_power",
+      "dt": "sensor.adlar_heatpump_adlar_water_delta_t",
       "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
       "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_outlet",
@@ -198,6 +200,8 @@ const ADLAR_PROFILES = {
       "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
       "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
       "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+      "heat": "sensor.adlar_heatpump_adlar_thermal_power",
+      "dt": "sensor.adlar_heatpump_adlar_water_delta_t",
       "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
       "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_temp_bottom",
@@ -319,6 +323,8 @@ const ADLAR_PROFILES = {
       "comp_starts_24h": "sensor.adlar_heatpump_adlar_compressor_starts_24h",
       "comp_hours": "sensor.adlar_heatpump_adlar_compressor_hours_total",
       "comp_run_24h": "sensor.adlar_heatpump_adlar_compressor_average_run_24h",
+      "heat": "sensor.adlar_heatpump_adlar_thermal_power",
+      "dt": "sensor.adlar_heatpump_adlar_water_delta_t",
       "heat_total": "sensor.adlar_heatpump_adlar_heat_total",
       "disconnects": "sensor.adlar_heatpump_adlar_daily_disconnect_count",
       "supply": "sensor.adlar_heatpump_measure_temperature_outlet",
@@ -408,6 +414,9 @@ class AdlarBaseCard extends HTMLElement {
     const id = this._e[role];
     // Een externe debietmeter gaat voor, zoals bij de COP-berekening van de integratie.
     if (role === "flow" && !Object.hasOwn(this._config.entities || {}, "flow") && this._num("external_flow") > 0) return this._e.external_flow;
+    // Bij een eigen bron voor de waterkring horen de sensoren van de integratie niet meer bij de getoonde waarden.
+    if (["heat", "dt"].includes(role) && !Object.hasOwn(this._config.entities || {}, role)
+      && ["supply", "return", "flow"].some((key) => Object.hasOwn(this._config.entities || {}, key))) return undefined;
     const fallbackRole = `${role}_fallback`;
     const fallback = this._e[fallbackRole];
     const overrides = this._config.entities || {};
@@ -490,8 +499,12 @@ class AdlarBaseCard extends HTMLElement {
       : this._num("indoor_temperature");
   }
   _more(k) {
-    const entityId = this._infoEntityId(k); if (!entityId) return;
+    const entityId = this._infoEntityId(k); if (!this._hass?.states[entityId]) return;
     this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+  }
+  // Zonder entiteit (zoals ΔT bij een oudere integratie) is er niets om te openen
+  _markLinks() {
+    this._root.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("nolink", !this._hass.states[this._infoEntityId(el.dataset.k)]));
   }
   _modeText(mode) { return this._profile.modes[mode] ?? (["", "unavailable", "unknown"].includes(mode) ? "–" : mode); }
   _workMode() {
@@ -523,9 +536,11 @@ class AdlarBaseCard extends HTMLElement {
     const mode = this._st("mode")?.state ?? "";
     const cooling = this._profile.cooling.includes(mode);
     const night = this._e.night ? this._on("night") : false;
-    // warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW
-    const heatOwn = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
-    const heatExt = this._e.heat ? this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1) : NaN;
+    // Zonder sensor: warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW. Bij stilstand en ontdooien geeft de
+    // warmtepomp niets af, ook als er nog water stroomt.
+    const idle = defrost || compHz === 0 || (!Number.isFinite(compHz) && this._st("compressor")?.state === "off");
+    const heatOwn = idle ? 0 : Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    const heatExt = this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1);
     const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
     const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;
 
@@ -662,6 +677,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
   .val{fill:var(--primary-text-color,#222);font-size:15px;font-weight:600;font-family:var(--paper-font-body1_-_font-family,sans-serif)}
   .zone{fill:var(--secondary-text-color,#999);font-size:10px;letter-spacing:.12em;font-family:var(--paper-font-body1_-_font-family,sans-serif)}
   .click{cursor:pointer}
+  .nolink{cursor:default!important}
   .click:hover .val{text-decoration:underline}
   .pipe{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
   .flow{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 12;opacity:0}
@@ -819,7 +835,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
   </div>
   <div class="grid">
     <div class="stat" data-k="power"><div class="k" data-entity-label="power">Elektrisch</div><div class="v" id="s-pw">–</div></div>
-    <div class="stat" data-k="${this._e.heat ? "heat" : "flow"}"><div class="k" data-entity-label="heat">Warmte-afgifte</div><div class="v" id="s-heat">–</div></div>
+    <div class="stat" data-k="heat"><div class="k" data-entity-label="heat">Warmte-afgifte</div><div class="v" id="s-heat">–</div></div>
     <div class="stat" data-k="${this._e.cop ? "cop" : "power"}"><div class="k" data-entity-label="cop">COP (actueel)</div><div class="v" id="s-cop">–</div></div>
     ${this._entityId("energy_today") ? `<div class="stat" data-k="energy_today"><div class="k" data-entity-label="energy_today">Vandaag</div><div class="v" id="s-today">–</div></div>` : ""}
     <div class="stat" data-k="mode"><div class="k" data-entity-label="mode">Modus</div><div class="v" id="s-mode">–</div></div>
@@ -830,7 +846,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
   </div>
 </ha-card>`;
     this._root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (ev) => {
-      ev.stopPropagation(); const k = el.dataset.k; this._more(k === "dt" ? "supply" : k);
+      ev.stopPropagation(); this._more(el.dataset.k);
     }));
     this._entityLabels = Array.from(this._root.querySelectorAll("[data-entity-label]"), (element) => ({
       element, key: element.dataset.entityLabel, fallback: element.textContent,
@@ -844,6 +860,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
       const name = this._entityName(key, fallback);
       if (element.textContent !== name) element.textContent = name;
     }
+    this._markLinks();
     const $ = this._$, svg = $("svg");
     const set = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
     const live = this._live();
@@ -995,6 +1012,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     --surface:var(--card-background-color,#fff);--soft:var(--secondary-background-color,#f1f5f9)}
   ha-card{padding:12px;overflow:hidden;color:var(--fg)}
   .click{cursor:pointer}
+  .nolink{cursor:default!important}
   .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .title{font-size:1.2rem;font-weight:600}
   .pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -1055,7 +1073,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     <div class="tiles">
       ${this._tile("cop", "ok", "COP nu", "k-cop", this._sub("cop_24h", "k-cop24"), this._sub("scop", "k-scop"))}
       ${this._tile("comp_hz", "air", "Compressor", "k-comp", has("comp_target") ? this._sub("comp_target", "k-compt") : this._sub("current", "k-compt"), '<div class="bar"><div id="k-compbar"></div></div>')}
-      ${this._tile("flow", "twophase", "Debiet", "k-flow", this._sub("supply", "k-dt"), '<div class="bar"><div id="k-flowbar"></div></div>')}
+      ${this._tile("flow", "twophase", "Debiet", "k-flow", this._sub("dt", "k-dt"), '<div class="bar"><div id="k-flowbar"></div></div>')}
       ${this._tile("supply", "supply", "Aanvoer / retour", "k-water", this._sub("setpoint", "k-set"))}
       ${this._tile("ambient", "suction", "Buiten", "k-amb", this._sub("fan_hz", "k-fan"))}
       ${this._tile("thermostat", "room", "Binnen", "k-room", this._sub("indoor_target", "k-roomt"))}
@@ -1067,7 +1085,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
         <g class="click" data-k="ambient">${this._box(4, 4, 220, 44, "air", 8)}${this._title(16, 31, "Uit de buitenlucht", "start")}<text class="large" id="b-envv" x="212" y="33" text-anchor="end">–</text></g>
         <g class="click" data-k="power">${this._box(4, 56, 220, 44, "power", 8)}${this._title(16, 83, "Elektrisch", "start")}<text class="large" id="b-elv" x="212" y="85" text-anchor="end">–</text></g>
         <g class="click" data-k="cop">${this._box(308, 20, 64, 64, "ok", 8)}${this._title(340, 44, "COP")}<text class="val" id="b-cop" x="340" y="68" text-anchor="middle" style="font-size:18px">–</text></g>
-        <g class="click" data-k="flow">${this._box(456, 12, 180, 80, "supply", 8)}<text class="ttl" id="b-outl" x="468" y="33">Warmte-afgifte</text><text class="large" id="b-outv" x="468" y="58">–</text><text class="lbl" id="b-outs" x="468" y="80"></text></g>
+        <g class="click" data-k="heat">${this._box(456, 12, 180, 80, "supply", 8)}<text class="ttl" id="b-outl" x="468" y="33">Warmte-afgifte</text><text class="large" id="b-outv" x="468" y="58">–</text><text class="lbl" id="b-outs" x="468" y="80"></text></g>
       </svg>
     </div>
   </div>
@@ -1124,7 +1142,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     ${[["668", "hot"], ["684", "liquid"], ["716", "supply"], ["732", "return"]].map(([x, c]) => `<line x1="${x}" y1="586" x2="${x}" y2="735" style="stroke:var(--${c})" stroke-width="3" opacity=".7"/>`).join("")}
     <line x1="700" y1="586" x2="700" y2="735" style="stroke:var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
     ${has("plate_hx") ? this._value("plate_hx", "s-hx", 700, 763) : ""}
-    <text class="lbl" id="s-heatl" x="700" y="783" text-anchor="middle">afgifte</text><text class="val" id="s-heat" x="700" y="801" text-anchor="middle">–</text>
+    <text class="lbl" id="s-heatl" x="700" y="783" text-anchor="middle">afgifte</text>${this._value("heat", "s-heat", 700, 801)}
 
     <g class="water">
       ${this._pipe("w-sup", "supply", "M760 595 H985").replace('class="pipe"', 'class="pipe used"')}${this._arrow(842, 595, 0, "supply")}${this._arrow(948, 595, 0, "supply")}
@@ -1206,6 +1224,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
 
   _update() {
     if (!this._hass || !this._root) return;
+    this._markLinks();
     const $ = this._$, live = this._live();
     const { sup, ret, dt, flow, compHz, pw, comp, fan, flowing, defrost, mode, cooling, heat, cop, status } = live;
     const set = (id, text) => { const el = $(id); if (el && el.textContent !== text) el.textContent = text; };
@@ -1302,7 +1321,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     set("b-envv", kw(source)); set("b-elv", kw(electric)); set("b-outv", kw(heat));
     set("b-cop", Number.isFinite(cop) ? `×${this._fmt(cop, 2)}` : "–");
     set("b-outl", cooling ? "Koelvermogen" : "Warmte-afgifte");
-    set("b-outs", Number.isFinite(heat) ? `${this._fmt(flow, 1)} L/min × ${this._fmt(Math.abs(dt), 1)} K` : "");
+    set("b-outs", heat > 0 ? `${this._fmt(flow, 1)} L/min × ${this._fmt(Math.abs(dt), 1)} K` : "");
     let note = "";
     if (cooling && comp) note = "Bij koelen is er geen warmtebalans";
     else if (defrost) note = "Tijdens het ontdooien is er geen warmtebalans";
@@ -1468,7 +1487,7 @@ const ADLAR_VIEWS = [
       adlarAlert(e.fault, { condition: "numeric_state", above: 0 }, "Storing actief",
         e.fault_text ? `{{ states('${e.fault_text}') }}` : `Storingscode {{ states('${e.fault}') }}`),
       { type: "custom:adlar-heatpump-card", title: name, driver, entities },
-      adlarEntityCard("entities", "Temperatuur en debiet", e, ["ambient", "supply", "return", "indoor_temperature", "dhw_temp", "flow"]),
+      adlarEntityCard("entities", "Temperatuur en debiet", e, ["ambient", "supply", "return", "dt", "indoor_temperature", "dhw_temp", "flow"]),
       adlarEntityCard("history-graph", "Vermogen (24 uur)", e, ["power"]),
       adlarEntityCard("history-graph", "Temperaturen (24 uur)", e, ["supply", "return", "ambient", "setpoint"]),
       adlarCopCard("Rendement", e, ["cop", "cop_24h", "cop_weekly", "scop"]),
@@ -1508,7 +1527,7 @@ const ADLAR_VIEWS = [
       adlarEntityCard("statistics-graph", "COP per dag", e, ["cop_24h"], { days_to_show: 30, period: "day", chart_type: "line", stat_types: ["mean", "min", "max"] }),
       adlarEntityCard("entities", "Verbruik en kosten", e, ["power", "energy_today", "energy_total", "cost_hour", "cost_today"]),
       adlarEntityCard("entities", "Herkomst van de COP", e, ["cop_method", "cop_trend", "scop_quality"]),
-      adlarEntityCard("entities", "Compressor", e, ["comp_starts_24h", "comp_run_24h", "comp_starts", "comp_hours", "heat_total"]),
+      adlarEntityCard("entities", "Compressor", e, ["comp_starts_24h", "comp_run_24h", "comp_starts", "comp_hours", "heat", "heat_total"]),
       adlarEntityCard("statistics-graph", "Starts per dag", e, ["comp_starts"], ADLAR_CHANGE_PER_DAY),
       adlarEntityCard("entities", "Ontdooien (24 uur)", e, ["defrost_count", "defrost_minutes", "defrost_power"]),
       adlarEntityCard("entities", "Prestatiescore", e, ["score"]),

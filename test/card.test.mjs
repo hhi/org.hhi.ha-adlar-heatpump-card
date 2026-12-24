@@ -10,25 +10,31 @@ const window = {};
 class TestElement {
   attachShadow() {
     const byId = new Map();
-    let labels = [];
+    let labels = [], links = [];
     return {
       set innerHTML(html) {
         this.html = html;
         byId.clear();
         labels = Array.from(html.matchAll(/data-entity-label="([^"]+)">([^<]*)</g),
           ([, key, textContent]) => ({ dataset: { entityLabel: key }, textContent }));
+        links = Array.from(html.matchAll(/data-k="([^"]+)"/g), ([, k]) => {
+          const classes = new Set();
+          const classList = { toggle: (name, on) => { if (on) classes.add(name); else classes.delete(name); }, contains: (name) => classes.has(name) };
+          return { dataset: { k }, classList, addEventListener(type, listener) { this[type] = listener; } };
+        });
         for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) {
           byId.set(id, { style: { setProperty() {} }, classList: { toggle() {} }, setAttribute() {} });
         }
       },
       getElementById(id) { return byId.get(id) ?? null; },
-      querySelectorAll(selector) { return selector === "[data-entity-label]" ? labels : []; },
+      querySelectorAll(selector) { return { "[data-entity-label]": labels, "[data-k]": links }[selector] ?? []; },
     };
   }
 }
 
 runInNewContext(dist, {
   HTMLElement: TestElement,
+  CustomEvent: class { constructor(type, { detail }) { Object.assign(this, { type, detail }); } },
   window,
   customElements: {
     get: (name) => registered.get(name),
@@ -526,6 +532,48 @@ test('het schema leest de zekerheid van het gebouwmodel ook uit lange tekst', ()
   assert.equal(card._$('s-conf').textContent, '62 %');
 });
 
+test('ΔT en warmteafgifte openen hun eigen sensor, en niets bij een oudere integratie', () => {
+  const water = { supply: 35, return: 30, flow: 20, comp_hz: 45 };
+  for (const [Kind, heat] of [[Card, 's-heat'], [Schema, 'b-outv']]) {
+    const card = new Kind();
+    const opened = [];
+    card.dispatchEvent = ({ detail }) => opened.push(detail.entityId);
+    card.setConfig({ driver: 'modbus' });
+    const click = (key) => {
+      const elements = card._root.querySelectorAll('[data-k]').filter(({ dataset }) => dataset.k === key);
+      assert.ok(elements.length, key);
+      elements[0].click({ stopPropagation() {} });
+      return elements.every(({ classList }) => !classList.contains('nolink'));
+    };
+    card.hass = snapshot(card, { ...water, heat: 6.5, dt: 5 });
+    assert.equal(card._$(heat).textContent, '6,50 kW');
+    assert.ok(click('heat') && click('dt'));
+    assert.deepEqual(opened, ['sensor.adlar_heatpump_modbus_adlar_thermal_power', 'sensor.adlar_heatpump_modbus_adlar_water_delta_t']);
+    card.hass = snapshot(card, water);
+    assert.equal(card._$(heat).textContent, '6,98 kW');
+    assert.ok(!click('heat') && !click('dt'));
+    assert.equal(opened.length, 2);
+  }
+});
+
+test('zonder draaiende compressor is er geen warmteafgifte, ook als er water stroomt', () => {
+  const card = new Card();
+  card.setConfig({ driver: 'modbus' });
+  const water = { supply: 28, return: 22, flow: 3 };
+  for (const extra of [{ comp_hz: 0 }, { compressor: 'off' }, { comp_hz: 45, defrost: 'on' }]) {
+    card.hass = snapshot(card, { ...water, ...extra });
+    assert.equal(card._$('s-heat').textContent, '0,00 kW');
+  }
+});
+
+test('een eigen sensor in de waterkring gaat niet samen met de warmteafgifte van de integratie', () => {
+  const card = new Card();
+  card.setConfig({ driver: 'modbus', entities: { flow: 'sensor.eigen_debiet' } });
+  card.hass = snapshot(card, { supply: 35, return: 30, flow: 10, comp_hz: 45, heat: 6.98, dt: 5 });
+  assert.equal(card._$('s-heat').textContent, '3,49 kW');
+  assert.equal(card._infoEntityId('heat'), undefined);
+});
+
 test('een externe debietmeter gaat voor, behalve bij een eigen debietsensor', () => {
   for (const [entities, expected] of [[{}, '20,0 L/min'], [{ flow: 'sensor.eigen_debiet' }, '10,0 L/min']]) {
     const card = new Schema();
@@ -557,7 +605,7 @@ test('compressor en warmte staan bij energie, en blijven weg bij een oudere inte
   const added = ['Warmte per dag', 'Compressor', 'Starts per dag'];
   const current = await titles(entries);
   for (const title of added) assert.ok(current.includes(title), title);
-  const older = await titles(entries.filter(({ entity_id: id }) => !/adlar_compressor_|adlar_heat_total/.test(id)));
+  const older = await titles(entries.filter(({ entity_id: id }) => !/adlar_compressor_|adlar_heat_total|adlar_thermal_power/.test(id)));
   assert.deepEqual(older, current.filter((title) => !added.includes(title)));
 });
 

@@ -59,6 +59,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     --surface:var(--card-background-color,#fff);--soft:var(--secondary-background-color,#f1f5f9)}
   ha-card{padding:12px;overflow:hidden;color:var(--fg)}
   .click{cursor:pointer}
+  .nolink{cursor:default!important}
   .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .title{font-size:1.2rem;font-weight:600}
   .pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -119,7 +120,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     <div class="tiles">
       ${this._tile("cop", "ok", "COP nu", "k-cop", this._sub("cop_24h", "k-cop24"), this._sub("scop", "k-scop"))}
       ${this._tile("comp_hz", "air", "Compressor", "k-comp", has("comp_target") ? this._sub("comp_target", "k-compt") : this._sub("current", "k-compt"), '<div class="bar"><div id="k-compbar"></div></div>')}
-      ${this._tile("flow", "twophase", "Debiet", "k-flow", this._sub("supply", "k-dt"), '<div class="bar"><div id="k-flowbar"></div></div>')}
+      ${this._tile("flow", "twophase", "Debiet", "k-flow", this._sub("dt", "k-dt"), '<div class="bar"><div id="k-flowbar"></div></div>')}
       ${this._tile("supply", "supply", "Aanvoer / retour", "k-water", this._sub("setpoint", "k-set"))}
       ${this._tile("ambient", "suction", "Buiten", "k-amb", this._sub("fan_hz", "k-fan"))}
       ${this._tile("thermostat", "room", "Binnen", "k-room", this._sub("indoor_target", "k-roomt"))}
@@ -131,7 +132,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
         <g class="click" data-k="ambient">${this._box(4, 4, 220, 44, "air", 8)}${this._title(16, 31, "Uit de buitenlucht", "start")}<text class="large" id="b-envv" x="212" y="33" text-anchor="end">–</text></g>
         <g class="click" data-k="power">${this._box(4, 56, 220, 44, "power", 8)}${this._title(16, 83, "Elektrisch", "start")}<text class="large" id="b-elv" x="212" y="85" text-anchor="end">–</text></g>
         <g class="click" data-k="cop">${this._box(308, 20, 64, 64, "ok", 8)}${this._title(340, 44, "COP")}<text class="val" id="b-cop" x="340" y="68" text-anchor="middle" style="font-size:18px">–</text></g>
-        <g class="click" data-k="flow">${this._box(456, 12, 180, 80, "supply", 8)}<text class="ttl" id="b-outl" x="468" y="33">Warmte-afgifte</text><text class="large" id="b-outv" x="468" y="58">–</text><text class="lbl" id="b-outs" x="468" y="80"></text></g>
+        <g class="click" data-k="heat">${this._box(456, 12, 180, 80, "supply", 8)}<text class="ttl" id="b-outl" x="468" y="33">Warmte-afgifte</text><text class="large" id="b-outv" x="468" y="58">–</text><text class="lbl" id="b-outs" x="468" y="80"></text></g>
       </svg>
     </div>
   </div>
@@ -188,7 +189,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     ${[["668", "hot"], ["684", "liquid"], ["716", "supply"], ["732", "return"]].map(([x, c]) => `<line x1="${x}" y1="586" x2="${x}" y2="735" style="stroke:var(--${c})" stroke-width="3" opacity=".7"/>`).join("")}
     <line x1="700" y1="586" x2="700" y2="735" style="stroke:var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
     ${has("plate_hx") ? this._value("plate_hx", "s-hx", 700, 763) : ""}
-    <text class="lbl" id="s-heatl" x="700" y="783" text-anchor="middle">afgifte</text><text class="val" id="s-heat" x="700" y="801" text-anchor="middle">–</text>
+    <text class="lbl" id="s-heatl" x="700" y="783" text-anchor="middle">afgifte</text>${this._value("heat", "s-heat", 700, 801)}
 
     <g class="water">
       ${this._pipe("w-sup", "supply", "M760 595 H985").replace('class="pipe"', 'class="pipe used"')}${this._arrow(842, 595, 0, "supply")}${this._arrow(948, 595, 0, "supply")}
@@ -270,6 +271,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
 
   _update() {
     if (!this._hass || !this._root) return;
+    this._markLinks();
     const $ = this._$, live = this._live();
     const { sup, ret, dt, flow, compHz, pw, comp, fan, flowing, defrost, mode, cooling, heat, cop, status } = live;
     const set = (id, text) => { const el = $(id); if (el && el.textContent !== text) el.textContent = text; };
@@ -366,7 +368,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     set("b-envv", kw(source)); set("b-elv", kw(electric)); set("b-outv", kw(heat));
     set("b-cop", Number.isFinite(cop) ? `×${this._fmt(cop, 2)}` : "–");
     set("b-outl", cooling ? "Koelvermogen" : "Warmte-afgifte");
-    set("b-outs", Number.isFinite(heat) ? `${this._fmt(flow, 1)} L/min × ${this._fmt(Math.abs(dt), 1)} K` : "");
+    set("b-outs", heat > 0 ? `${this._fmt(flow, 1)} L/min × ${this._fmt(Math.abs(dt), 1)} K` : "");
     let note = "";
     if (cooling && comp) note = "Bij koelen is er geen warmtebalans";
     else if (defrost) note = "Tijdens het ontdooien is er geen warmtebalans";
