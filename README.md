@@ -1,3 +1,5 @@
+<img src="images/logo.png" alt="Logo van Adlar Castra" width="96">
+
 # Adlar Castra Heatpump Card
 
 Dashboard en twee kaarten voor de Home Assistant-integratie [Adlar Castra Heatpump](https://github.com/hhi/org.hhi.ha-adlar-heatpump). In Home Assistant heten ze *Adlar Castra Heatpump*:
