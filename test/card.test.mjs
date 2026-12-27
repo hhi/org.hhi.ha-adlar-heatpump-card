@@ -269,6 +269,16 @@ test('overschrijvingen voor een ander apparaat gaan voor op de standaardentiteit
   assert.equal(card._$('s-cop').textContent, '4,2');
 });
 
+test('een onmogelijke warmteafgifte blijft leeg', () => {
+  const card = new Card();
+  card.setConfig({ driver: 'modbus' });
+  // Retour fout gelezen: 12 L/min × 90 K = 75 kW; de sensor van de integratie is dan onbekend
+  card.hass = snapshot(card, { supply: 95, return: 5, flow: 12, power: 1000, online: 'on', comp_hz: 25, heat: 'unknown' });
+  assert.equal(card._$('s-heat').textContent, '–');
+  card.hass = snapshot(card, { supply: 95, return: 5, flow: 12, power: 1000, online: 'on', comp_hz: 0, heat: 'unknown' });
+  assert.equal(card._$('s-heat').textContent, '0,00 kW');
+});
+
 test('ontbrekende waarden blijven leeg en een offline pomp krijgt eigen status', () => {
   const card = new Card();
   card.setConfig({ driver: 'modbus' });
