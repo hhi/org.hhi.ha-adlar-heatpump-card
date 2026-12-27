@@ -626,3 +626,39 @@ test('energiegrafieken gebruiken de bron die een waarde geeft', async () => {
   assert.equal(views.length, 1);
   assert.ok(views[0].cards.find(({ title }) => title === 'Verbruik en kosten').entities.some(({ entity }) => entity === internal));
 });
+
+test('de olieretour staat overal waar ontdooien staat, behalve bij Tuya en een oudere integratie', async () => {
+  const oilReturn = (driver) => `binary_sensor.adlar_heatpump_${driver}_adlar_state_oil_return`;
+  const older = (driver) => fullRegistry(driver).filter(({ entity_id: id }) => id !== oilReturn(driver));
+  for (const [driver, registry, expected] of [
+    ['modbus', fullRegistry('modbus'), true], ['aurora3', fullRegistry('aurora3'), true],
+    ['modbus', older('modbus'), false], ['aurora3', older('aurora3'), false], ['tuya', fullRegistry('tuya'), false],
+  ]) {
+    for (const Kind of [Card, Schema]) {
+      const card = new Kind();
+      card.setConfig({ driver });
+      card.hass = { ...snapshot(card, { oil_return: 'on' }), ...fakeHass(registry) };
+      await card._entityLookup.promise;
+      assert.equal(card._root.html.includes('data-k="oil_return"'), expected, `${driver} ${Kind.name}`);
+      if (!expected) continue;
+      if (Kind === Schema) assert.equal(card._$('s-row3').textContent, 'on');
+      const chip = [];
+      if (Kind === Card) card._$('c-oil').classList.toggle = (name, on) => chip.push(on);
+      for (const state of ['on', 'off', 'unknown']) card.hass = { ...card._hass, ...snapshot(card, { oil_return: state }) };
+      if (Kind === Card) assert.deepEqual(chip, [true, false, false]);
+      else assert.equal(card._$('s-row3').textContent, '–');
+    }
+    const { views } = await Dashboard.generate({}, fakeHass(registry));
+    assert.equal(JSON.stringify(views).includes(`"entity":"${oilReturn(driver)}"`), expected, driver);
+  }
+});
+
+test('de regels in Bedrijf en beveiliging blijven binnen het vak', () => {
+  for (const driver of Object.keys(profiles)) {
+    const card = new Schema();
+    card.setConfig({ driver });
+    card.hass = snapshot(card, {});
+    const y = Number(card._root.html.match(/id="s-fault" x="\d+" y="(\d+)"/)[1]);
+    assert.ok(y <= 984, `${driver}: ${y}`);
+  }
+});
