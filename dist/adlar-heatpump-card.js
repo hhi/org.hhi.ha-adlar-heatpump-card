@@ -76,6 +76,7 @@ const ADLAR_PROFILES = {
       "fan_hz": "sensor.adlar_heatpump_adlar_fan_speed",
       "comp_hz": "sensor.adlar_heatpump_measure_frequency_compressor_freq",
       "defrost": "binary_sensor.adlar_heatpump_adlar_defrosting",
+      "oil_return": "binary_sensor.adlar_heatpump_adlar_state_oil_return",
       "mode": "select.adlar_heatpump_adlar_mode",
       "work_mode": "select.adlar_heatpump_adlar_enum_work_mode_modbus",
       "curve": "select.adlar_heatpump_adlar_enum_countdown_set",
@@ -337,6 +338,7 @@ const ADLAR_PROFILES = {
       "fan_hz": "sensor.adlar_heatpump_adlar_fan_speed",
       "comp_hz": "sensor.adlar_heatpump_measure_frequency_compressor_freq",
       "defrost": "binary_sensor.adlar_heatpump_adlar_defrosting",
+      "oil_return": "binary_sensor.adlar_heatpump_adlar_state_oil_return",
       "mode": "select.adlar_heatpump_adlar_mode_aurora3",
       "work_mode": "select.adlar_heatpump_adlar_silent_mode",
       "energy_total": "sensor.adlar_heatpump_meter_power",
@@ -539,7 +541,9 @@ class AdlarBaseCard extends HTMLElement {
     // Zonder sensor: warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW. Bij stilstand en ontdooien geeft de
     // warmtepomp niets af, ook als er nog water stroomt.
     const idle = defrost || compHz === 0 || (!Number.isFinite(compHz) && this._st("compressor")?.state === "off");
-    const heatOwn = idle ? 0 : Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    const heatCalc = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    // Boven 40 kW is een meting fout gelezen; de integratie laat haar sensor dan ook leeg
+    const heatOwn = idle ? 0 : heatCalc <= 40 ? heatCalc : NaN;
     const heatExt = this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1);
     const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
     const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;
@@ -827,6 +831,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     <div class="chip" data-k="flow" id="c-flow"><span class="dot"></span>Circulatie WP</div>
     ${this._sep ? `<div class="chip" data-k="thermostat" id="c-cv"><span class="dot"></span>Circulatiepomp</div>` : ""}
     <div class="chip" data-k="defrost" id="c-def"><span class="dot"></span>Ontdooien</div>
+    ${this._e.oil_return ? `<div class="chip" data-k="oil_return" id="c-oil"><span class="dot"></span>Olieretour</div>` : ""}
     <div class="chip" data-k="online" id="c-on"><span class="dot"></span>Online</div>
     <div class="chip warn" data-k="fault" id="c-fault"><span class="dot"></span>Storing</div>
     ${this._e.night ? `<div class="chip night" data-k="night" id="c-night"><span class="dot"></span>Nachtstand</div>` : ""}
@@ -931,7 +936,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
 
     const chip = (id, on) => $(id) && $(id).classList.toggle("on", on);
     chip("c-comp", comp); chip("c-fan", fan); chip("c-flow", flowing); chip("c-cv", cvOn);
-    chip("c-def", defrost); chip("c-on", online); chip("c-fault", fault);
+    chip("c-def", defrost); chip("c-oil", this._on("oil_return")); chip("c-on", online); chip("c-fault", fault);
     chip("c-night", night); chip("c-boiler", boiler); chip("c-health", health);
 
     const { txt, cls } = live.status;
@@ -990,10 +995,12 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
   }
 
   _statusRows() {
+    // De integratie kent deze sensor vanaf 0.4.0
+    const oilReturn = this._e.oil_return ? [["oil_return", "Olieretour"]] : [];
     const rows = {
-      modbus: [["backwater", "Circulatie"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"]],
+      modbus: [["backwater", "Circulatie"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"], ...oilReturn],
       tuya: [["backwater", "Retourwater"], ["work_mode", "Werkstand"], ["defrost_count", "Ontdooicycli (24 uur)"]],
-      aurora3: [["backup_heater", "Bijverwarming geforceerd"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"]],
+      aurora3: [["backup_heater", "Bijverwarming geforceerd"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"], ...oilReturn],
     };
     return rows[this._config.driver ?? "modbus"];
   }
@@ -1002,7 +1009,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     if (!this._root) this._root = this.attachShadow({ mode: "open" });
     const has = (role) => Object.hasOwn(this._profile.entities, role);
     const evi = has("econ_in"), pressures = has("high_pressure");
-    const statusRows = this._statusRows();
+    const statusRows = this._statusRows(), rowHeight = statusRows.length > 3 ? 20 : 22;
     this._root.innerHTML = `
 <style>
   :host{display:block;
@@ -1161,8 +1168,8 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
 
     ${this._box(772, 855, 336, 139, "line")}
     ${this._title(790, 879, "Bedrijf en beveiliging", "start")}
-    ${statusRows.map(([role, label], i) => this._row(role, `s-row${i}`, 790, 1092, 904 + i * 22, label)).join("")}
-    ${this._row("fault", "s-fault", 790, 1092, 904 + statusRows.length * 22, "Storingen")}
+    ${statusRows.map(([role, label], i) => this._row(role, `s-row${i}`, 790, 1092, 904 + i * rowHeight, label)).join("")}
+    ${this._row("fault", "s-fault", 790, 1092, 904 + statusRows.length * rowHeight, "Storingen")}
 
     ${this._box(1128, 470, 292, 150, "liquid")}
     <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea580c" stop-opacity=".85"/><stop offset=".65" stop-color="#d97706" stop-opacity=".5"/><stop offset="1" stop-color="#0284c7" stop-opacity=".55"/></linearGradient>
@@ -1539,7 +1546,7 @@ const ADLAR_VIEWS = [
     cards: (e) => [
       adlarEntityCard("entities", "Verbinding", e, ["online", "connection", "connection_diagnostics", "disconnects", "zombies"]),
       adlarEntityCard("entities", "Storingen", e, ["fault", "fault_text", "fault_shutdown", "alarm", "fault_1", "fault_2", "fault_3"]),
-      adlarEntityCard("entities", "Bedrijfsstatus", e, ["running", "compressor", "defrost", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"]),
+      adlarEntityCard("entities", "Bedrijfsstatus", e, ["running", "compressor", "defrost", "oil_return", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"]),
       adlarEntityCard("entities", "Koelcircuit", e, ["comp_hz", "comp_target", "fan_hz", "exhaust", "suction", "coil", "inner_coil", "hp_sat", "lp_sat", "high_pressure", "low_pressure", "econ_in", "econ_out", "eev", "evi", "plate_hx", "ipm"]),
       adlarEntityCard("entities", "Waterkring", e, ["supply", "return", "flow", "pump_pwm", "total_outlet", "buffer_temp", "dhw_temp", "dhw_return", "zone1_mix", "zone2"]),
       adlarEntityCard("entities", "Elektrisch", e, ["power", "voltage", "voltage_b", "voltage_c", "current", "current_b", "current_c", "comp_amps"]),

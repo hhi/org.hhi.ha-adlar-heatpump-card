@@ -150,7 +150,9 @@ class AdlarBaseCard extends HTMLElement {
     // Zonder sensor: warmte = debiet (L/min) / 60 × 4,186 kJ/kgK × ΔT  → kW. Bij stilstand en ontdooien geeft de
     // warmtepomp niets af, ook als er nog water stroomt.
     const idle = defrost || compHz === 0 || (!Number.isFinite(compHz) && this._st("compressor")?.state === "off");
-    const heatOwn = idle ? 0 : Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    const heatCalc = Number.isFinite(flow) && Number.isFinite(dt) && flowing ? (flow / 60) * 4.186 * Math.abs(dt) : NaN;
+    // Boven 40 kW is een meting fout gelezen; de integratie laat haar sensor dan ook leeg
+    const heatOwn = idle ? 0 : heatCalc <= 40 ? heatCalc : NaN;
     const heatExt = this._num("heat") * (/^w$/i.test(this._unit("heat")) ? 0.001 : 1);
     const heat = Number.isFinite(heatExt) ? heatExt : heatOwn;
     const cop = this._e.cop ? this._num("cop") : comp && Number.isFinite(heat) && pw > 150 ? heat / (pw / 1000) : NaN;

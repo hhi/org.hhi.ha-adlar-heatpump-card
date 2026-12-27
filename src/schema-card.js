@@ -37,10 +37,12 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
   }
 
   _statusRows() {
+    // De integratie kent deze sensor vanaf 0.4.0
+    const oilReturn = this._e.oil_return ? [["oil_return", "Olieretour"]] : [];
     const rows = {
-      modbus: [["backwater", "Circulatie"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"]],
+      modbus: [["backwater", "Circulatie"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"], ...oilReturn],
       tuya: [["backwater", "Retourwater"], ["work_mode", "Werkstand"], ["defrost_count", "Ontdooicycli (24 uur)"]],
-      aurora3: [["backup_heater", "Bijverwarming geforceerd"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"]],
+      aurora3: [["backup_heater", "Bijverwarming geforceerd"], ["antifreeze", "Vorstbeveiliging"], ["sterilization", "Sterilisatie"], ...oilReturn],
     };
     return rows[this._config.driver ?? "modbus"];
   }
@@ -49,7 +51,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     if (!this._root) this._root = this.attachShadow({ mode: "open" });
     const has = (role) => Object.hasOwn(this._profile.entities, role);
     const evi = has("econ_in"), pressures = has("high_pressure");
-    const statusRows = this._statusRows();
+    const statusRows = this._statusRows(), rowHeight = statusRows.length > 3 ? 20 : 22;
     this._root.innerHTML = `
 <style>
   :host{display:block;
@@ -208,8 +210,8 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
 
     ${this._box(772, 855, 336, 139, "line")}
     ${this._title(790, 879, "Bedrijf en beveiliging", "start")}
-    ${statusRows.map(([role, label], i) => this._row(role, `s-row${i}`, 790, 1092, 904 + i * 22, label)).join("")}
-    ${this._row("fault", "s-fault", 790, 1092, 904 + statusRows.length * 22, "Storingen")}
+    ${statusRows.map(([role, label], i) => this._row(role, `s-row${i}`, 790, 1092, 904 + i * rowHeight, label)).join("")}
+    ${this._row("fault", "s-fault", 790, 1092, 904 + statusRows.length * rowHeight, "Storingen")}
 
     ${this._box(1128, 470, 292, 150, "liquid")}
     <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea580c" stop-opacity=".85"/><stop offset=".65" stop-color="#d97706" stop-opacity=".5"/><stop offset="1" stop-color="#0284c7" stop-opacity=".55"/></linearGradient>

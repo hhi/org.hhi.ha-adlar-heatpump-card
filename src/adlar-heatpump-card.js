@@ -269,6 +269,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     <div class="chip" data-k="flow" id="c-flow"><span class="dot"></span>Circulatie WP</div>
     ${this._sep ? `<div class="chip" data-k="thermostat" id="c-cv"><span class="dot"></span>Circulatiepomp</div>` : ""}
     <div class="chip" data-k="defrost" id="c-def"><span class="dot"></span>Ontdooien</div>
+    ${this._e.oil_return ? `<div class="chip" data-k="oil_return" id="c-oil"><span class="dot"></span>Olieretour</div>` : ""}
     <div class="chip" data-k="online" id="c-on"><span class="dot"></span>Online</div>
     <div class="chip warn" data-k="fault" id="c-fault"><span class="dot"></span>Storing</div>
     ${this._e.night ? `<div class="chip night" data-k="night" id="c-night"><span class="dot"></span>Nachtstand</div>` : ""}
@@ -373,7 +374,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
 
     const chip = (id, on) => $(id) && $(id).classList.toggle("on", on);
     chip("c-comp", comp); chip("c-fan", fan); chip("c-flow", flowing); chip("c-cv", cvOn);
-    chip("c-def", defrost); chip("c-on", online); chip("c-fault", fault);
+    chip("c-def", defrost); chip("c-oil", this._on("oil_return")); chip("c-on", online); chip("c-fault", fault);
     chip("c-night", night); chip("c-boiler", boiler); chip("c-health", health);
 
     const { txt, cls } = live.status;
