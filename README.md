@@ -24,7 +24,7 @@ Vanaf Home Assistant 2026.11 installeer je de kaart via **Instellingen → Marke
 
 ### Handmatig
 
-1. Download `adlar-heatpump-card.js` bij de [laatste release](https://github.com/hhi/org.hhi.ha-adlar-heatpump-card/releases/latest) en zet het bestand in `/config/www/`.
+1. Open de [laatste release](https://github.com/hhi/org.hhi.ha-adlar-heatpump-card/releases/latest), klik op het versienummer om de bestanden van die versie te zien, en download `adlar-heatpump-card.js` uit de map **`dist`**. Zet het bestand in `/config/www/`. Gebruik geen bestanden uit `src`: dat zijn losse onderdelen, die niet werken als kaart.
 2. Registreer onder **Instellingen → Dashboards → Bronnen** de URL `/local/adlar-heatpump-card.js` als **JavaScript-module** en laad de pagina of de app opnieuw.
 
 <!-- ha-marketplace:exclude-end -->

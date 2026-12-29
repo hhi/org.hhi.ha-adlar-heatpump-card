@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
@@ -661,4 +661,11 @@ test('de regels in Bedrijf en beveiliging blijven binnen het vak', () => {
     const y = Number(card._root.html.match(/id="s-fault" x="\d+" y="(\d+)"/)[1]);
     assert.ok(y <= 984, `${driver}: ${y}`);
   }
+});
+
+test('alleen dist bevat een bestand met de naam van de kaart, zodat niemand een los onderdeel installeert', () => {
+  const root = new URL('../', import.meta.url);
+  const { filename } = JSON.parse(readFileSync(new URL('hacs.json', root), 'utf8'));
+  assert.ok(readdirSync(new URL('dist/', root)).includes(filename));
+  assert.ok(!readdirSync(new URL('src/', root)).includes(filename));
 });
