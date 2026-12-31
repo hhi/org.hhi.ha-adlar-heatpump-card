@@ -84,7 +84,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     const floor = this._isFloor();
     const emitterLabel = this._esc(this._config.emitter_label || (floor ? "Vloerverwarming" : "Radiatoren"));
     const L = (k, x, y, lbl, id, anchor = "start") =>
-      `<g class="click" data-k="${k}"><title data-entity-label="${k}">${lbl}</title><text class="lbl" x="${x}" y="${y}" text-anchor="${anchor}">${lbl}</text><text class="val" x="${x}" y="${y + 17}" id="${id}" text-anchor="${anchor}">–</text></g>`;
+      `<g class="click" data-k="${k}"><title data-entity-label="${k}">${lbl}</title><text class="lbl" id="${id}-l" x="${x}" y="${y}" text-anchor="${anchor}">${lbl}</text><text class="val" x="${x}" y="${y + 17}" id="${id}" text-anchor="${anchor}">–</text></g>`;
     this._root.innerHTML = `
 <style>
   :host{display:block}
@@ -216,7 +216,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     ${L("eev", 210, 362, "Exp.ventiel", "v-eev")}
     ${L("comp_hz", 305, 362, "Compressor", "v-comp")}
     ${L("flow", 20, 402, "Debiet", "v-flow")}
-    ${L("setpoint", 115, 402, "Doel aanvoer", "v-set")}
+    ${L("setpoint", 115, 402, "Doel water", "v-set")}
     ${L("fan_hz", 210, 402, "Ventilator", "v-fan")}
 
     <!-- primair: buitenunit naar buffervat/open verdeler, of zonder vat rechtstreeks naar de afgifte -->
@@ -283,6 +283,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     ${this._entityId("energy_today") ? `<div class="stat" data-k="energy_today"><div class="k" data-entity-label="energy_today">Vandaag</div><div class="v" id="s-today">–</div></div>` : ""}
     <div class="stat" data-k="mode"><div class="k" data-entity-label="mode">Modus</div><div class="v" id="s-mode">–</div></div>
     <div class="stat" data-k="curve"><div class="k">Werkstand · stooklijn</div><div class="v" id="s-curve">–</div></div>
+    ${this._e.water_control ? `<div class="stat" data-k="water_control"><div class="k" data-entity-label="water_control">Waterregeling</div><div class="v" id="s-water">–</div></div>` : ""}
     ${this._e.cop_today ? `<div class="stat" data-k="cop_today"><div class="k" data-entity-label="cop_today">COP vandaag</div><div class="v" id="s-copday">–</div></div>` : ""}
     ${this._e.cop_24h ? `<div class="stat" data-k="cop_24h"><div class="k" data-entity-label="cop_24h">Gemiddelde COP (dag)</div><div class="v" id="s-cop24">–</div></div>` : ""}
     ${this._e.advice ? `<div class="stat" data-k="advice"><div class="k" data-entity-label="advice">Advies aanvoer</div><div class="v" id="s-adv">–</div></div>` : ""}
@@ -356,7 +357,8 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
       roomText = Number.isFinite(thermostatTarget) ? `${current}° → ${this._fmt(thermostatTarget, 1)}°` : `${current} °C`;
     }
     set("v-emos", roomText);
-    set("v-set", T(this._num("setpoint")));
+    set("v-set", T(this._num("setpoint"))); set("v-set-l", this._setpointLabel());
+    set("s-water", this._text("water_control"));
     set("v-dt", Number.isFinite(dt) ? `${this._fmt(dt, 1)} K` : "–");
 
     set("s-pw", Number.isFinite(pw) ? (pw >= 1000 ? `${this._fmt(pw / 1000, 2)} kW` : `${this._fmt(pw, 0)} W`) : "–");

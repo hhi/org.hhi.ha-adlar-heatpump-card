@@ -129,6 +129,11 @@ class AdlarBaseCard extends HTMLElement {
     if (!s || ["unavailable", "unknown", ""].includes(String(s.state))) return empty;
     return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state);
   }
+  // P116: bij regeling op de inlaat geldt het doel voor de retour. Zonder deze keuze (Tuya, Aurora III, oudere
+  // integratie) weet de kaart niet voor welke van de twee het doel geldt.
+  _setpointLabel() {
+    return { inlet: "Doel retour", outlet: "Doel aanvoer" }[this._st("water_control")?.state] ?? "Doel water";
+  }
   // Lange tekst staat in het attribuut `value`, omdat een toestand hooguit 255 tekens mag zijn
   _json(k) {
     const s = this._st(k);
