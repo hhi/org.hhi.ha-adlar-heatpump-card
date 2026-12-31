@@ -23,7 +23,7 @@ class TestElement {
           return { dataset: { k }, classList, addEventListener(type, listener) { this[type] = listener; } };
         });
         for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) {
-          byId.set(id, { style: { setProperty() {} }, classList: { toggle() {} }, setAttribute() {} });
+          byId.set(id, { style: { setProperty() {} }, classList: { toggle() {} }, setAttribute() {}, addEventListener(type, listener) { this[type] = listener; } });
         }
       },
       getElementById(id) { return byId.get(id) ?? null; },
@@ -668,4 +668,62 @@ test('alleen dist bevat een bestand met de naam van de kaart, zodat niemand een 
   const { filename } = JSON.parse(readFileSync(new URL('hacs.json', root), 'utf8'));
   assert.ok(readdirSync(new URL('dist/', root)).includes(filename));
   assert.ok(!readdirSync(new URL('src/', root)).includes(filename));
+});
+
+const P_ACTION = { adlar_heatpump: { get_p_parameters: {} } };
+const pGroups = (value) => [
+  { id: 'p_temperature', title: 'Watertemperatuur', parameters: [
+    { label: 'P110', name: 'Heating set temp upper', value, unit: '°C', meaning: null },
+    { label: 'P116', name: 'Temp <control> mode', value: 1, unit: null, meaning: '0 = op T6, 1 = op T7' }] },
+  { id: 'p_pump', title: 'Circulatiepomp', parameters: [{ label: 'P260', name: 'Max DC pump speed', value: null, unit: '%', meaning: null }] },
+];
+
+test('P-waarden staan op Diagnose bij Aurora I/II, en alleen als de integratie ze kan leveren', async () => {
+  const blocks = async (driver, services) => (await Dashboard.generate({ view: 'diagnostics' }, { ...fakeHass(fullRegistry(driver, 'pomp1')), states: {}, services }))
+    .views[0].cards.filter(({ type }) => type === 'custom:adlar-heatpump-p-values');
+  const [block, ...rest] = await blocks('modbus', P_ACTION);
+  assert.equal(block.config_entry_id, 'pomp1');
+  assert.equal(rest.length, 0);
+  for (const driver of ['tuya', 'aurora3']) assert.equal((await blocks(driver, P_ACTION)).length, 0);
+  for (const services of [undefined, {}, { adlar_heatpump: {} }]) assert.equal((await blocks('modbus', services)).length, 0);
+});
+
+test('het blok P-waarden toont de stand en leest alleen opnieuw met de knop', async () => {
+  const card = new (registered.get('adlar-heatpump-p-values'))();
+  card.setConfig({ config_entry_id: 'pomp1' });
+  const calls = [];
+  let answer = () => ({ response: { groups: pGroups(50), unread: [] } });
+  const hass = { async callWS(message) { calls.push(message); return answer(); } };
+  const settle = () => new Promise((resolve) => { setImmediate(resolve); });
+  const el = (id) => card._root.getElementById(id);
+
+  card.hass = hass;
+  card.hass = hass;
+  await settle();
+  assert.equal(calls.length, 1); // niet bij elke wijziging in Home Assistant
+  assert.equal(calls[0].service, 'get_p_parameters');
+  assert.equal(calls[0].service_data.config_entry_id, 'pomp1');
+  assert.equal(calls[0].service_data.refresh, false);
+  assert.match(el('body').innerHTML, /P110<\/td><td>Heating set temp upper<\/td><td>50 °C/);
+  assert.match(el('body').innerHTML, /P260<\/td><td>Max DC pump speed<\/td><td>–/);
+  assert.match(el('body').innerHTML, /Temp &lt;control&gt; mode<small>0 = op T6, 1 = op T7<\/small><\/td><td>1</);
+  assert.match(el('note').textContent, /Configureren/);
+
+  answer = () => ({ response: { groups: pGroups(55), unread: ['P260'] } });
+  el('refresh').click();
+  el('refresh').click();
+  assert.equal(el('refresh').disabled, true);
+  await settle();
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].service_data.refresh, true);
+  assert.match(el('body').innerHTML, />55 °C/);
+  assert.match(el('note').textContent, /behalve P260/);
+  assert.equal(el('refresh').disabled, false);
+
+  answer = () => { throw new Error('Niet verbonden'); };
+  el('refresh').click();
+  await settle();
+  assert.match(el('note').textContent, /niet gelukt/);
+  assert.match(el('body').innerHTML, />55 °C/); // de laatst gelezen waarden blijven staan
+  assert.equal(el('refresh').disabled, false);
 });

@@ -34,6 +34,7 @@ output(`dist/${filename}`, [
   read("src/overview-card.js").trimEnd(),
   read("src/schema-card.js").trimEnd(),
   read("src/pump-nav.js").trimEnd(),
+  read("src/p-values-card.js").trimEnd(),
   read("src/dashboard-companion.js").trimEnd(),
   "",
 ].join("\n\n").trimEnd() + "\n");

@@ -20,7 +20,7 @@ function adlarPumps(registry, devices) {
     const device = devices[entry.device_id];
     if (device?.disabled_by) continue;
     const key = `${entry.config_entry_id}-${entry.device_id}`;
-    if (!pumps.has(key)) pumps.set(key, { device, registered: new Map() });
+    if (!pumps.has(key)) pumps.set(key, { device, entry: entry.config_entry_id, registered: new Map() });
     const { registered } = pumps.get(key);
     // Bewaar de capability voor driverdetectie, ook als de gebruiker die entiteit heeft uitgezet.
     // Een dubbelzinnige capability kan nooit een bedienbare tegel opleveren.
@@ -28,12 +28,13 @@ function adlarPumps(registry, devices) {
     registered.set(capability, unavailable ? null : entry.entity_id);
   }
 
-  return Array.from(pumps, ([key, { device, registered }]) => {
+  return Array.from(pumps, ([key, { device, entry, registered }]) => {
     const matching = Object.entries(ADLAR_PROFILES).filter(([, profile]) => registered.has(profile.entities.mode));
     if (matching.length !== 1) return null;
     const [[driver, profile]] = matching;
     return {
       key,
+      entry,
       driver,
       name: device?.name_by_user || device?.name || profile.title,
       model: profile.title,
@@ -83,6 +84,12 @@ function adlarReport(entityId) {
 {% for advice in r.get('recommendations') or [] %}
 - {{ advice }}{% endfor %}{% else %}Er is nog geen rapport gemaakt.{% endif %}`,
   };
+}
+
+// Alleen Aurora I/II, en alleen als de integratie de actie al kent: een oudere versie toont het blok niet.
+function adlarPValues({ driver, entry }, services) {
+  if (driver !== "modbus" || !services?.[ADLAR_INTEGRATION]?.[ADLAR_P_ACTION]) return null;
+  return { type: `custom:${ADLAR_P_VALUES_TYPE}`, config_entry_id: entry };
 }
 
 const ADLAR_CHANGE_PER_DAY = { days_to_show: 30, period: "day", chart_type: "bar", stat_types: ["change"] };
@@ -144,7 +151,7 @@ const ADLAR_VIEWS = [
   },
   {
     view: "diagnostics", title: "Diagnose", path: "diagnose", icon: "mdi:stethoscope",
-    cards: (e) => [
+    cards: (e, pump, services) => [
       adlarEntityCard("entities", "Verbinding", e, ["online", "connection", "connection_diagnostics", "disconnects", "zombies"]),
       adlarEntityCard("entities", "Storingen", e, ["fault", "fault_text", "fault_shutdown", "alarm", "fault_1", "fault_2", "fault_3"]),
       adlarEntityCard("entities", "Bedrijfsstatus", e, ["running", "compressor", "defrost", "oil_return", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"]),
@@ -152,11 +159,12 @@ const ADLAR_VIEWS = [
       adlarEntityCard("entities", "Waterkring", e, ["supply", "return", "flow", "pump_pwm", "total_outlet", "buffer_temp", "dhw_temp", "dhw_return", "zone1_mix", "zone2"]),
       adlarEntityCard("entities", "Elektrisch", e, ["power", "voltage", "voltage_b", "voltage_c", "current", "current_b", "current_c", "comp_amps"]),
       adlarEntityCard("entities", "Versies", e, ["firmware", "protocol"]),
+      adlarPValues(pump, services),
     ],
   },
 ];
 
-function adlarViews(pump, view, { single, states }) {
+function adlarViews(pump, view, { single, states, services }) {
   const { key, name, entities } = pump;
   const base = `pomp-${key.toLowerCase().replace(/[^a-z0-9-]/g, "-")}`;
   const sources = { ...entities };
@@ -164,7 +172,7 @@ function adlarViews(pump, view, { single, states }) {
   // `needs`: een tabblad heeft pas zin als minstens één van deze rollen bestaat.
   const useful = ({ needs }) => !needs || needs.some((role) => sources[role]);
   const views = ADLAR_VIEWS.filter((definition) => (!view || definition.view === view) && useful(definition)).map((definition) => {
-    const cards = definition.cards(sources, pump).filter(Boolean);
+    const cards = definition.cards(sources, pump, services).filter(Boolean);
     if (!cards.length) return null;
     const overview = definition.view === "overview";
     return {
@@ -219,7 +227,7 @@ class AdlarHeatpumpDashboard extends HTMLElement {
     }
     const pumps = adlarPumps(registry, hass.devices || {})
       .filter((pump) => !config.driver || pump.driver === config.driver);
-    const context = { single: pumps.length === 1, states: hass.states };
+    const context = { single: pumps.length === 1, states: hass.states, services: hass.services };
     const views = pumps.flatMap((pump) => adlarViews(pump, config.view, context));
     return views.length
       ? { title, views }
