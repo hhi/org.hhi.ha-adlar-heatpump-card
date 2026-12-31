@@ -108,6 +108,7 @@ const ADLAR_PROFILES = {
       "curve_formula": "sensor.adlar_heatpump_heating_curve_formula",
       "dhw_curve": "select.adlar_heatpump_adlar_enum_capacity_set_modbus",
       "backwater": "sensor.adlar_heatpump_adlar_state_backwater_modbus",
+      "water_control": "select.adlar_heatpump_adlar_water_control",
       "firmware": "sensor.adlar_heatpump_adlar_firmware_mcu",
       "protocol": "sensor.adlar_heatpump_adlar_protocol_version",
       "alarm": "binary_sensor.adlar_heatpump_alarm_generic",
@@ -520,6 +521,11 @@ class AdlarBaseCard extends HTMLElement {
     if (!s || ["unavailable", "unknown", ""].includes(String(s.state))) return empty;
     return this._hass.formatEntityState ? this._hass.formatEntityState(s) : String(s.state);
   }
+  // P116: bij regeling op de inlaat geldt het doel voor de retour. Zonder deze keuze (Tuya, Aurora III, oudere
+  // integratie) weet de kaart niet voor welke van de twee het doel geldt.
+  _setpointLabel() {
+    return { inlet: "Doel retour", outlet: "Doel aanvoer" }[this._st("water_control")?.state] ?? "Doel water";
+  }
   // Lange tekst staat in het attribuut `value`, omdat een toestand hooguit 255 tekens mag zijn
   _json(k) {
     const s = this._st(k);
@@ -646,7 +652,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     const floor = this._isFloor();
     const emitterLabel = this._esc(this._config.emitter_label || (floor ? "Vloerverwarming" : "Radiatoren"));
     const L = (k, x, y, lbl, id, anchor = "start") =>
-      `<g class="click" data-k="${k}"><title data-entity-label="${k}">${lbl}</title><text class="lbl" x="${x}" y="${y}" text-anchor="${anchor}">${lbl}</text><text class="val" x="${x}" y="${y + 17}" id="${id}" text-anchor="${anchor}">–</text></g>`;
+      `<g class="click" data-k="${k}"><title data-entity-label="${k}">${lbl}</title><text class="lbl" id="${id}-l" x="${x}" y="${y}" text-anchor="${anchor}">${lbl}</text><text class="val" x="${x}" y="${y + 17}" id="${id}" text-anchor="${anchor}">–</text></g>`;
     this._root.innerHTML = `
 <style>
   :host{display:block}
@@ -778,7 +784,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     ${L("eev", 210, 362, "Exp.ventiel", "v-eev")}
     ${L("comp_hz", 305, 362, "Compressor", "v-comp")}
     ${L("flow", 20, 402, "Debiet", "v-flow")}
-    ${L("setpoint", 115, 402, "Doel aanvoer", "v-set")}
+    ${L("setpoint", 115, 402, "Doel water", "v-set")}
     ${L("fan_hz", 210, 402, "Ventilator", "v-fan")}
 
     <!-- primair: buitenunit naar buffervat/open verdeler, of zonder vat rechtstreeks naar de afgifte -->
@@ -845,6 +851,7 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
     ${this._entityId("energy_today") ? `<div class="stat" data-k="energy_today"><div class="k" data-entity-label="energy_today">Vandaag</div><div class="v" id="s-today">–</div></div>` : ""}
     <div class="stat" data-k="mode"><div class="k" data-entity-label="mode">Modus</div><div class="v" id="s-mode">–</div></div>
     <div class="stat" data-k="curve"><div class="k">Werkstand · stooklijn</div><div class="v" id="s-curve">–</div></div>
+    ${this._e.water_control ? `<div class="stat" data-k="water_control"><div class="k" data-entity-label="water_control">Waterregeling</div><div class="v" id="s-water">–</div></div>` : ""}
     ${this._e.cop_today ? `<div class="stat" data-k="cop_today"><div class="k" data-entity-label="cop_today">COP vandaag</div><div class="v" id="s-copday">–</div></div>` : ""}
     ${this._e.cop_24h ? `<div class="stat" data-k="cop_24h"><div class="k" data-entity-label="cop_24h">Gemiddelde COP (dag)</div><div class="v" id="s-cop24">–</div></div>` : ""}
     ${this._e.advice ? `<div class="stat" data-k="advice"><div class="k" data-entity-label="advice">Advies aanvoer</div><div class="v" id="s-adv">–</div></div>` : ""}
@@ -918,7 +925,8 @@ class AdlarHeatpumpCard extends AdlarBaseCard {
       roomText = Number.isFinite(thermostatTarget) ? `${current}° → ${this._fmt(thermostatTarget, 1)}°` : `${current} °C`;
     }
     set("v-emos", roomText);
-    set("v-set", T(this._num("setpoint")));
+    set("v-set", T(this._num("setpoint"))); set("v-set-l", this._setpointLabel());
+    set("s-water", this._text("water_control"));
     set("v-dt", Number.isFinite(dt) ? `${this._fmt(dt, 1)} K` : "–");
 
     set("s-pw", Number.isFinite(pw) ? (pw >= 1000 ? `${this._fmt(pw / 1000, 2)} kW` : `${this._fmt(pw, 0)} W`) : "–");
@@ -987,7 +995,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     return `<g class="click" data-k="${role}">${this._box(x, y, w, 40, color, 6)}<text class="lbl" x="${x + w / 2}" y="${y + 15}" text-anchor="middle">${label}</text><text class="val" id="${id}" x="${x + w / 2}" y="${y + 32}" text-anchor="middle">–</text></g>`;
   }
   _row(role, id, x1, x2, y, label) {
-    return `<g class="click" data-k="${role}"><text class="row" x="${x1}" y="${y}">${label}</text><text class="row strong" id="${id}" x="${x2}" y="${y}" text-anchor="end">–</text></g>`;
+    return `<g class="click" data-k="${role}"><text class="row" id="${id}-l" x="${x1}" y="${y}">${label}</text><text class="row strong" id="${id}" x="${x2}" y="${y}" text-anchor="end">–</text></g>`;
   }
   _pipe(id, color, d, width = 5) { return `<path class="pipe" id="${id}" d="${d}" style="stroke:var(--${color});stroke-width:${width}"/>`; }
   _arrow(x, y, angle, color) {
@@ -1005,11 +1013,23 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     return rows[this._config.driver ?? "modbus"];
   }
 
+  _controlRows() {
+    // De integratie kent de waterregeling vanaf 0.4.0, en alleen bij Aurora I/II via Modbus
+    const waterControl = this._e.water_control ? [["water_control", "s-water", "Geregeld op"]] : [];
+    return [
+      ["thermostat", "s-room", "Binnen"], ["indoor_target", "s-roomt", "Gewenst binnen"], ...waterControl,
+      ["setpoint", "s-set", "Doel water"], ["simulated_target", "s-sim", "Berekend doel"],
+      ["building_c", "s-c", "Thermische massa"], ["building_ua", "s-ua", "Warmteverlies"],
+      ["building_tau", "s-tau", "Tijdconstante"], ["building_model", "s-conf", "Zekerheid model"],
+    ];
+  }
+
   _render() {
     if (!this._root) this._root = this.attachShadow({ mode: "open" });
     const has = (role) => Object.hasOwn(this._profile.entities, role);
     const evi = has("econ_in"), pressures = has("high_pressure");
     const statusRows = this._statusRows(), rowHeight = statusRows.length > 3 ? 20 : 22;
+    const controlRows = this._controlRows();
     this._root.innerHTML = `
 <style>
   :host{display:block;
@@ -1189,14 +1209,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     ${this._row("supply", "s-emits", 1160, 1388, 719, "Aanvoer")}${this._row("return", "s-emitr", 1160, 1388, 737, "Retour")}
     <path d="M1160 750 H1384 A4 4 0 0 1 1384 758 H1160" fill="none" style="stroke:var(--supply)" stroke-width="2" opacity=".75"/>
     ${this._title(1146, 794, "Regeling en gebouwmodel", "start")}
-    ${this._row("thermostat", "s-room", 1146, 1402, 816, "Binnen")}
-    ${this._row("indoor_target", "s-roomt", 1146, 1402, 837, "Gewenst binnen")}
-    ${this._row("setpoint", "s-set", 1146, 1402, 858, "Doel aanvoer")}
-    ${this._row("simulated_target", "s-sim", 1146, 1402, 879, "Berekend doel")}
-    ${this._row("building_c", "s-c", 1146, 1402, 900, "Thermische massa")}
-    ${this._row("building_ua", "s-ua", 1146, 1402, 921, "Warmteverlies")}
-    ${this._row("building_tau", "s-tau", 1146, 1402, 942, "Tijdconstante")}
-    ${this._row("building_model", "s-conf", 1146, 1402, 963, "Zekerheid model")}
+    ${controlRows.map(([role, id, label], i) => this._row(role, id, 1146, 1402, 816 + (i * 147) / (controlRows.length - 1), label)).join("")}
     <rect x="1146" y="973" width="256" height="6" rx="3" style="fill:var(--line)"/><rect id="s-confbar" x="1146" y="973" width="0" height="6" rx="3" style="fill:var(--room)"/>
   </svg></div>
   <div class="legend">
@@ -1255,7 +1268,8 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     set("k-dt", Number.isFinite(dt) ? `ΔT ${this._fmt(dt, 1)} K` : "");
     $("k-flowbar").style.width = `${Math.max(0, Math.min(100, ((flow || 0) / 30) * 100))}%`;
     set("k-water", Number.isFinite(sup) || Number.isFinite(ret) ? `${this._fmt(sup, 1)}° / ${this._fmt(ret, 1)}°` : "–");
-    set("k-set", labelled("doel", T("setpoint")));
+    const setpointLabel = this._setpointLabel();
+    set("k-set", labelled(setpointLabel.toLowerCase(), T("setpoint")));
     set("k-amb", T("ambient"));
     set("k-fan", labelled("ventilator", this._fanSpeed()));
     set("k-room", roomText);
@@ -1292,7 +1306,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
 
     // woning
     set("s-emits", T("supply")); set("s-emitr", T("return"));
-    set("s-room", roomText); set("s-roomt", T("indoor_target")); set("s-set", T("setpoint")); set("s-sim", T("simulated_target"));
+    set("s-room", roomText); set("s-roomt", T("indoor_target")); set("s-set", T("setpoint")); set("s-set-l", setpointLabel); set("s-water", this._text("water_control")); set("s-sim", T("simulated_target"));
     set("s-c", this._quantity("building_c", 1)); set("s-ua", this._quantity("building_ua", 2));
     const tau = this._num("building_tau"); set("s-tau", Number.isFinite(tau) ? `${this._fmt(tau, 1)} uur` : "–");
     const confidence = Number(this._json("building_model")?.learning?.confidence ?? NaN);
@@ -1582,6 +1596,18 @@ function adlarReport(entityId) {
   };
 }
 
+// P116 omschakelen verandert waarvoor het doel geldt; de doeltemperatuur zelf blijft gelijk.
+function adlarWaterControlNote(entityId) {
+  if (!entityId) return null;
+  return {
+    type: "markdown",
+    title: "Waterregeling",
+    content: `{% set at = states('${entityId}') %}{% if at == 'inlet' %}De doeltemperatuur geldt nu voor de **retour** (inlaat, T6).{% elif at == 'outlet' %}De doeltemperatuur geldt nu voor de **aanvoer** (uitlaat, T7).{% else %}Nog niet bekend of de warmtepomp op inlaat of uitlaat regelt.{% endif %}
+
+Bij omschakelen schuift de doeltemperatuur niet mee. Pas die zo nodig zelf aan.`,
+  };
+}
+
 // Alleen Aurora I/II, en alleen als de integratie de actie al kent: een oudere versie toont het blok niet.
 function adlarPValues({ driver, entry }, services) {
   if (driver !== "modbus" || !services?.[ADLAR_INTEGRATION]?.[ADLAR_P_ACTION]) return null;
@@ -1612,7 +1638,8 @@ const ADLAR_VIEWS = [
   {
     view: "controls", title: "Bediening", path: "bediening", icon: "mdi:tune",
     cards: (e) => [
-      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater", "curve_formula"]),
+      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "water_control", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater", "curve_formula"]),
+      adlarWaterControlNote(e.water_control),
       adlarEntityCard("entities", "Tapwater", e, ["dhw", "setpoint_dhw", "dhw_curve", "water_mode"]),
     ],
   },
@@ -1621,7 +1648,7 @@ const ADLAR_VIEWS = [
     needs: ["adaptive", "adaptive_mode", "indoor_target", "simulated_target", "building_ua", "price_now"],
     cards: (e) => [
       adlarEntityCard("entities", "Adaptieve regeling", e, ["adaptive", "adaptive_mode", "indoor_target", "indoor_temperature", "simulated_target"]),
-      adlarEntityCard("history-graph", "Binnen en aanvoer (48 uur)", e, ["indoor_temperature", "simulated_target", "setpoint", "supply"], { hours_to_show: 48 }),
+      adlarEntityCard("history-graph", "Binnen en water (48 uur)", e, ["indoor_temperature", "simulated_target", "setpoint", "supply", "return"], { hours_to_show: 48 }),
       adlarEntityCard("entities", "Gebouwmodel", e, ["building_tau", "building_ua", "building_c", "building_g", "building_pint", "emitter_delay"]),
       adlarEntityCard("entities", "Gebouwinzichten", e, ["insulation", "preheating", "thermal_storage", "building_profile"]),
       adlarEntityCard("entities", "Energieprijs", e, ["price_now", "price_next", "price_category", "price_forecast", "cheapest_block", "price_savings"]),

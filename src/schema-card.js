@@ -29,7 +29,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     return `<g class="click" data-k="${role}">${this._box(x, y, w, 40, color, 6)}<text class="lbl" x="${x + w / 2}" y="${y + 15}" text-anchor="middle">${label}</text><text class="val" id="${id}" x="${x + w / 2}" y="${y + 32}" text-anchor="middle">–</text></g>`;
   }
   _row(role, id, x1, x2, y, label) {
-    return `<g class="click" data-k="${role}"><text class="row" x="${x1}" y="${y}">${label}</text><text class="row strong" id="${id}" x="${x2}" y="${y}" text-anchor="end">–</text></g>`;
+    return `<g class="click" data-k="${role}"><text class="row" id="${id}-l" x="${x1}" y="${y}">${label}</text><text class="row strong" id="${id}" x="${x2}" y="${y}" text-anchor="end">–</text></g>`;
   }
   _pipe(id, color, d, width = 5) { return `<path class="pipe" id="${id}" d="${d}" style="stroke:var(--${color});stroke-width:${width}"/>`; }
   _arrow(x, y, angle, color) {
@@ -47,11 +47,23 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     return rows[this._config.driver ?? "modbus"];
   }
 
+  _controlRows() {
+    // De integratie kent de waterregeling vanaf 0.4.0, en alleen bij Aurora I/II via Modbus
+    const waterControl = this._e.water_control ? [["water_control", "s-water", "Geregeld op"]] : [];
+    return [
+      ["thermostat", "s-room", "Binnen"], ["indoor_target", "s-roomt", "Gewenst binnen"], ...waterControl,
+      ["setpoint", "s-set", "Doel water"], ["simulated_target", "s-sim", "Berekend doel"],
+      ["building_c", "s-c", "Thermische massa"], ["building_ua", "s-ua", "Warmteverlies"],
+      ["building_tau", "s-tau", "Tijdconstante"], ["building_model", "s-conf", "Zekerheid model"],
+    ];
+  }
+
   _render() {
     if (!this._root) this._root = this.attachShadow({ mode: "open" });
     const has = (role) => Object.hasOwn(this._profile.entities, role);
     const evi = has("econ_in"), pressures = has("high_pressure");
     const statusRows = this._statusRows(), rowHeight = statusRows.length > 3 ? 20 : 22;
+    const controlRows = this._controlRows();
     this._root.innerHTML = `
 <style>
   :host{display:block;
@@ -231,14 +243,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     ${this._row("supply", "s-emits", 1160, 1388, 719, "Aanvoer")}${this._row("return", "s-emitr", 1160, 1388, 737, "Retour")}
     <path d="M1160 750 H1384 A4 4 0 0 1 1384 758 H1160" fill="none" style="stroke:var(--supply)" stroke-width="2" opacity=".75"/>
     ${this._title(1146, 794, "Regeling en gebouwmodel", "start")}
-    ${this._row("thermostat", "s-room", 1146, 1402, 816, "Binnen")}
-    ${this._row("indoor_target", "s-roomt", 1146, 1402, 837, "Gewenst binnen")}
-    ${this._row("setpoint", "s-set", 1146, 1402, 858, "Doel aanvoer")}
-    ${this._row("simulated_target", "s-sim", 1146, 1402, 879, "Berekend doel")}
-    ${this._row("building_c", "s-c", 1146, 1402, 900, "Thermische massa")}
-    ${this._row("building_ua", "s-ua", 1146, 1402, 921, "Warmteverlies")}
-    ${this._row("building_tau", "s-tau", 1146, 1402, 942, "Tijdconstante")}
-    ${this._row("building_model", "s-conf", 1146, 1402, 963, "Zekerheid model")}
+    ${controlRows.map(([role, id, label], i) => this._row(role, id, 1146, 1402, 816 + (i * 147) / (controlRows.length - 1), label)).join("")}
     <rect x="1146" y="973" width="256" height="6" rx="3" style="fill:var(--line)"/><rect id="s-confbar" x="1146" y="973" width="0" height="6" rx="3" style="fill:var(--room)"/>
   </svg></div>
   <div class="legend">
@@ -297,7 +302,8 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
     set("k-dt", Number.isFinite(dt) ? `ΔT ${this._fmt(dt, 1)} K` : "");
     $("k-flowbar").style.width = `${Math.max(0, Math.min(100, ((flow || 0) / 30) * 100))}%`;
     set("k-water", Number.isFinite(sup) || Number.isFinite(ret) ? `${this._fmt(sup, 1)}° / ${this._fmt(ret, 1)}°` : "–");
-    set("k-set", labelled("doel", T("setpoint")));
+    const setpointLabel = this._setpointLabel();
+    set("k-set", labelled(setpointLabel.toLowerCase(), T("setpoint")));
     set("k-amb", T("ambient"));
     set("k-fan", labelled("ventilator", this._fanSpeed()));
     set("k-room", roomText);
@@ -334,7 +340,7 @@ class AdlarHeatpumpSchemaCard extends AdlarBaseCard {
 
     // woning
     set("s-emits", T("supply")); set("s-emitr", T("return"));
-    set("s-room", roomText); set("s-roomt", T("indoor_target")); set("s-set", T("setpoint")); set("s-sim", T("simulated_target"));
+    set("s-room", roomText); set("s-roomt", T("indoor_target")); set("s-set", T("setpoint")); set("s-set-l", setpointLabel); set("s-water", this._text("water_control")); set("s-sim", T("simulated_target"));
     set("s-c", this._quantity("building_c", 1)); set("s-ua", this._quantity("building_ua", 2));
     const tau = this._num("building_tau"); set("s-tau", Number.isFinite(tau) ? `${this._fmt(tau, 1)} uur` : "–");
     const confidence = Number(this._json("building_model")?.learning?.confidence ?? NaN);

@@ -56,6 +56,7 @@ for driver, (cap_file, settings_file) in sources.items():
     own_capabilities = {
         **own.get("OWN_CAPABILITIES", {}),
         **(own.get("OWN_MODBUS_CAPABILITIES", {}) if driver != "tuya" else {}),
+        **(own.get("OWN_AURORA2_CAPABILITIES", {}) if driver == "modbus" else {}),
     }
     known = entity_index(
         {**literal(integration / cap_file, "CAPABILITIES"), **own_capabilities},

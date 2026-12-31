@@ -653,6 +653,38 @@ test('de olieretour staat overal waar ontdooien staat, behalve bij Tuya en een o
   }
 });
 
+test('de kaarten tonen of de pomp op inlaat of uitlaat regelt, en waarvoor het doel geldt', async () => {
+  for (const [driver, state, label] of [
+    ['modbus', 'inlet', 'Doel retour'], ['modbus', 'outlet', 'Doel aanvoer'], ['modbus', 'unknown', 'Doel water'],
+    ['tuya', undefined, 'Doel water'], ['aurora3', undefined, 'Doel water'],
+  ]) {
+    for (const [Kind, id] of [[Card, 'v-set-l'], [Schema, 's-set-l']]) {
+      const card = new Kind();
+      card.setConfig({ driver });
+      card.hass = snapshot(card, state ? { setpoint: 45, water_control: state } : { setpoint: 45 });
+      assert.equal(card._$(id).textContent, label, `${driver} ${state} ${Kind.name}`);
+      assert.equal(card._root.html.includes('data-k="water_control"'), driver === 'modbus');
+      if (driver === 'modbus') assert.equal(card._$('s-water').textContent, state === 'unknown' ? '–' : state);
+      if (Kind === Schema) assert.equal(card._$('k-set').textContent, `${label.toLowerCase()} 45,0 °C`);
+    }
+  }
+});
+
+test('de waterregeling is te bedienen en verdwijnt bij een oudere integratie; de retour staat in de grafiek', async () => {
+  const id = 'select.adlar_heatpump_modbus_adlar_water_control';
+  const current = fullRegistry('modbus');
+  for (const [entries, expected] of [[current, true], [current.filter((entry) => entry.entity_id !== id), false], [fullRegistry('tuya'), false]]) {
+    const { views } = await Dashboard.generate({}, fakeHass(entries));
+    const cards = views.flatMap((view) => view.cards);
+    assert.equal(cards.some((card) => card.title === 'Warmtepomp' && rowIds(card).includes(id)), expected);
+    assert.equal(cards.some((card) => card.title === 'Waterregeling' && card.content.includes(id)), expected);
+  }
+  const { views } = await Dashboard.generate({ view: 'smart' }, fakeHass(current));
+  const graph = views[0].cards.find(({ title }) => title === 'Binnen en water (48 uur)');
+  assert.ok(rowIds(graph).includes('sensor.adlar_heatpump_modbus_measure_temperature_inlet'));
+  assert.ok(rowIds(graph).includes('sensor.adlar_heatpump_modbus_measure_temperature_outlet'));
+});
+
 test('de regels in Bedrijf en beveiliging blijven binnen het vak', () => {
   for (const driver of Object.keys(profiles)) {
     const card = new Schema();

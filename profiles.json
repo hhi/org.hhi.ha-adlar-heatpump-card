@@ -108,6 +108,7 @@
       "curve_formula": "sensor.adlar_heatpump_heating_curve_formula",
       "dhw_curve": "select.adlar_heatpump_adlar_enum_capacity_set_modbus",
       "backwater": "sensor.adlar_heatpump_adlar_state_backwater_modbus",
+      "water_control": "select.adlar_heatpump_adlar_water_control",
       "firmware": "sensor.adlar_heatpump_adlar_firmware_mcu",
       "protocol": "sensor.adlar_heatpump_adlar_protocol_version",
       "alarm": "binary_sensor.adlar_heatpump_alarm_generic",

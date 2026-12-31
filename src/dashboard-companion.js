@@ -86,6 +86,18 @@ function adlarReport(entityId) {
   };
 }
 
+// P116 omschakelen verandert waarvoor het doel geldt; de doeltemperatuur zelf blijft gelijk.
+function adlarWaterControlNote(entityId) {
+  if (!entityId) return null;
+  return {
+    type: "markdown",
+    title: "Waterregeling",
+    content: `{% set at = states('${entityId}') %}{% if at == 'inlet' %}De doeltemperatuur geldt nu voor de **retour** (inlaat, T6).{% elif at == 'outlet' %}De doeltemperatuur geldt nu voor de **aanvoer** (uitlaat, T7).{% else %}Nog niet bekend of de warmtepomp op inlaat of uitlaat regelt.{% endif %}
+
+Bij omschakelen schuift de doeltemperatuur niet mee. Pas die zo nodig zelf aan.`,
+  };
+}
+
 // Alleen Aurora I/II, en alleen als de integratie de actie al kent: een oudere versie toont het blok niet.
 function adlarPValues({ driver, entry }, services) {
   if (driver !== "modbus" || !services?.[ADLAR_INTEGRATION]?.[ADLAR_P_ACTION]) return null;
@@ -116,7 +128,8 @@ const ADLAR_VIEWS = [
   {
     view: "controls", title: "Bediening", path: "bediening", icon: "mdi:tune",
     cards: (e) => [
-      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater", "curve_formula"]),
+      adlarEntityCard("entities", "Warmtepomp", e, ["power_switch", "mode", "work_mode", "curve", "water_control", "setpoint", "setpoint_floor", "setpoint_cooling", "backup_heater", "curve_formula"]),
+      adlarWaterControlNote(e.water_control),
       adlarEntityCard("entities", "Tapwater", e, ["dhw", "setpoint_dhw", "dhw_curve", "water_mode"]),
     ],
   },
@@ -125,7 +138,7 @@ const ADLAR_VIEWS = [
     needs: ["adaptive", "adaptive_mode", "indoor_target", "simulated_target", "building_ua", "price_now"],
     cards: (e) => [
       adlarEntityCard("entities", "Adaptieve regeling", e, ["adaptive", "adaptive_mode", "indoor_target", "indoor_temperature", "simulated_target"]),
-      adlarEntityCard("history-graph", "Binnen en aanvoer (48 uur)", e, ["indoor_temperature", "simulated_target", "setpoint", "supply"], { hours_to_show: 48 }),
+      adlarEntityCard("history-graph", "Binnen en water (48 uur)", e, ["indoor_temperature", "simulated_target", "setpoint", "supply", "return"], { hours_to_show: 48 }),
       adlarEntityCard("entities", "Gebouwmodel", e, ["building_tau", "building_ua", "building_c", "building_g", "building_pint", "emitter_delay"]),
       adlarEntityCard("entities", "Gebouwinzichten", e, ["insulation", "preheating", "thermal_storage", "building_profile"]),
       adlarEntityCard("entities", "Energieprijs", e, ["price_now", "price_next", "price_category", "price_forecast", "cheapest_block", "price_savings"]),
