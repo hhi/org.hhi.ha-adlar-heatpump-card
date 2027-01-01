@@ -609,6 +609,20 @@ test('elke sensor uit het profiel van een driver staat op het dashboard', async 
   }
 });
 
+test('aan/uit staat bovenaan de bedrijfsstatus, zonder schakelaar', async () => {
+  for (const driver of Object.keys(profiles)) {
+    const status = async (entries) => (await Dashboard.generate({ view: 'diagnostics' }, fakeHass(entries)))
+      .views[0].cards.find(({ title }) => title === 'Bedrijfsstatus')?.entities ?? [];
+    const id = `switch.adlar_heatpump_${driver}_onoff`;
+    const [first, ...rest] = await status(fullRegistry(driver));
+    assert.equal(first.entity, id, driver);
+    assert.equal(first.type, 'simple-entity');
+    assert.ok(rest.length && rest.every(({ type }) => type === undefined), driver);
+    const without = await status(fullRegistry(driver).filter(({ entity_id: entity }) => entity !== id));
+    assert.equal(without.map(({ entity }) => entity).join(), rest.map(({ entity }) => entity).join());
+  }
+});
+
 test('compressor en warmte staan bij energie, en blijven weg bij een oudere integratie', async () => {
   const titles = async (entries) => (await Dashboard.generate({ view: 'energy' }, fakeHass(entries))).views[0].cards.map(({ title }) => title);
   const entries = fullRegistry('modbus');

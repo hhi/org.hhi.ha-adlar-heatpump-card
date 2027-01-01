@@ -47,7 +47,7 @@ Kies **Instellingen → Dashboards → Voeg dashboard toe → Community-dashboar
 | Bediening | Aan/uit, modus, stooklijn, setpoints en tapwater. Bij Aurora I/II via Modbus ook de waterregeling: regelen op inlaat (retour) of uitlaat (aanvoer) |
 | Slimme regeling | Adaptieve regeling, gebouwmodel, energieprijs en weer |
 | Energie & COP | COP, verbruik en kosten, stroom en warmte per dag, compressorstarts en draaiuren, ontdooien en prestatierapport |
-| Diagnose | Verbinding, storingen, bedrijfsstatus (waaronder ontdooien en olieretour), koelcircuit, waterkring, elektrische waarden en versies. Bij Aurora I/II via Modbus ook de P-waarden, alleen om te bekijken; *Vernieuwen* leest ze opnieuw uit de warmtepomp |
+| Diagnose | Verbinding, storingen, bedrijfsstatus (waaronder aan/uit, ontdooien en olieretour), koelcircuit, waterkring, elektrische waarden en versies. Bij Aurora I/II via Modbus ook de P-waarden, alleen om te bekijken; *Vernieuwen* leest ze opnieuw uit de warmtepomp |
 
 Een kaart of onderdeel waarvoor je pomp geen entiteiten heeft, blijft weg. De statistieken per dag vullen zich zodra Home Assistant ze heeft opgebouwd.
 
