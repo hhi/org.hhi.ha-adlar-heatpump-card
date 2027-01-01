@@ -54,6 +54,13 @@ function adlarEntityCard(type, title, entities, roles, options = {}) {
   return { type, title, entities: entries, ...defaults[type], ...options };
 }
 
+// Diagnose is om te kijken: een schakelaar staat er als tekst, zodat niemand de warmtepomp per ongeluk uitzet.
+function adlarReadOnly(card) {
+  if (!card) return null;
+  const entities = card.entities.map((row) => (row.entity.startsWith("switch.") ? { type: "simple-entity", ...row } : row));
+  return { ...card, entities };
+}
+
 const ADLAR_COP_LABELS = { cop: "Nu", cop_24h: "24 uur", cop_weekly: "Week", cop_monthly: "Maand", scop: "SCOP" };
 
 // Korte labels: naast elkaar is er geen ruimte voor de volledige namen.
@@ -167,7 +174,7 @@ const ADLAR_VIEWS = [
     cards: (e, pump, services) => [
       adlarEntityCard("entities", "Verbinding", e, ["online", "connection", "connection_diagnostics", "disconnects", "zombies"]),
       adlarEntityCard("entities", "Storingen", e, ["fault", "fault_text", "fault_shutdown", "alarm", "fault_1", "fault_2", "fault_3"]),
-      adlarEntityCard("entities", "Bedrijfsstatus", e, ["running", "compressor", "defrost", "oil_return", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"]),
+      adlarReadOnly(adlarEntityCard("entities", "Bedrijfsstatus", e, ["power_switch", "running", "compressor", "defrost", "oil_return", "dhw_active", "backwater", "antifreeze", "sterilization", "disinfection"])),
       adlarEntityCard("entities", "Koelcircuit", e, ["comp_hz", "comp_target", "fan_hz", "exhaust", "suction", "coil", "inner_coil", "hp_sat", "lp_sat", "high_pressure", "low_pressure", "econ_in", "econ_out", "eev", "evi", "plate_hx", "ipm"]),
       adlarEntityCard("entities", "Waterkring", e, ["supply", "return", "flow", "pump_pwm", "total_outlet", "buffer_temp", "dhw_temp", "dhw_return", "zone1_mix", "zone2"]),
       adlarEntityCard("entities", "Elektrisch", e, ["power", "voltage", "voltage_b", "voltage_c", "current", "current_b", "current_c", "comp_amps"]),
